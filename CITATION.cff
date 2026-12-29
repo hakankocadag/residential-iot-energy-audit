@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "Residential IoT Energy Prediction and Optimal Sensor Placement: A Temporal Leakage Audit and SHAP-Based Pruning Study"
+message: "If you use this code or experimental benchmark, please cite this repository."
+type: software
+authors:
+  - given-names: Hakan
+    family-names: "Kocadağ"
+    email: 1031510122@erciyes.edu.tr
+    affiliation: "Department of Software Engineering, Erciyes University"
+  - given-names: Ali
+    family-names: Mojarrad
+    email: 1031510100@erciyes.edu.tr
+    affiliation: "Department of Software Engineering, Erciyes University"
+repository-code: "https://github.com/hakankocadag/residential-iot-energy-audit"
+license: MIT
+date-released: "2026-12-29"
+keywords:
+  - appliance energy prediction
+  - chronological cross-validation
+  - duan smearing
+  - explainable AI
+  - residential IoT
+  - sensor placement
+  - SHAP
+  - temporal leakage
+  - XGBoost

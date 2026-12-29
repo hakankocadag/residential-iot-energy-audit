@@ -1,0 +1,7 @@
+Split,Model,Fit_Time_s,RMSE,MAE,R2,MAPE
+Random_75_25,ExtraTrees_Deep,2.87,61.2247,28.3255,0.6228,27.8766
+Random_75_25,ExtraTrees_Reg,,69.263,34.062,0.5173,35.5936
+Random_75_25,Hybrid_LassoRF,3.61,71.1523,36.6259,0.4906,39.4765
+Chronological_75_25,ExtraTrees_Deep,2.92,112.4545,81.3812,-0.6255,105.5998
+Chronological_75_25,ExtraTrees_Reg,,84.0675,52.4999,0.0916,61.9821
+Chronological_75_25,Hybrid_LassoRF,2.02,82.5766,52.5132,0.1235,63.8448

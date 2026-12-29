@@ -1,0 +1,763 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+% --- Standard Overleaf TeX Live Packages (Clean IEEE Two-Column Format) ---
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{geometry}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+
+% --- Float Placement Tuning ---
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\dblfloatpagefraction}{0.72}
+\setcounter{dbltopnumber}{3}
+
+% --- Page Geometry ---
+\geometry{
+    top=1.9cm,
+    bottom=1.9cm,
+    left=1.55cm,
+    right=1.55cm,
+    columnsep=0.55cm
+}
+
+% --- Restrained Palette (Single Brand Blue + Classic B&W Tables) ---
+\definecolor{ieeeblue}{HTML}{00629B}
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{muted}{HTML}{555E6B}
+
+% --- Caption Styling ---
+\captionsetup{
+    font={footnotesize, sf},
+    labelfont={bf, color=ieeeblue},
+    textfont={color=black},
+    labelsep=period,
+    justification=justified,
+    singlelinecheck=false
+}
+\addto\captionsenglish{%
+    \renewcommand{\figurename}{FIGURE}%
+    \renewcommand{\tablename}{TABLE}%
+}
+
+% --- Header & Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{muted} Kocada\u{g}, H., \& Mojarrad, A. 2026. Residential IoT energy prediction and optimal sensor placement}
+\fancyhead[R]{\footnotesize\sffamily\bfseries\color{ieeeblue} DATA SCIENCE PROJECT REPORT}
+\fancyfoot[R]{\footnotesize\sffamily\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{14pt}
+
+% --- Section & Subsection Headings ---
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+
+\titleformat{\section}
+    {\normalsize\sffamily\bfseries\color{ieeeblue}\MakeUppercase}
+    {\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt plus 1pt}
+
+\titleformat{\subsection}
+    {\small\sffamily\bfseries\color{navy}\MakeUppercase}
+    {\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{7pt plus 1pt minus 1pt}{3pt plus 1pt}
+
+% --- Safe Image Loader ---
+\newcommand{\safeimg}[2]{%
+    \IfFileExists{#2}{%
+        \includegraphics[width=#1]{#2}%
+    }{%
+        \fbox{\parbox{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{%
+            \centering\vspace{1.0cm}%
+            {\footnotesize\sffamily\color{muted}Figure Placeholder}\par\vspace{3pt}%
+            {\scriptsize\ttfamily\color{navy}\detokenize{#2}}%
+            \vspace{1.0cm}%
+        }}%
+    }%
+}
+
+\begin{document}
+
+% ==============================================================================
+% FULL-WIDTH TITLE, AUTHORS, COURSE METADATA, ABSTRACT & INDEX TERMS
+% ==============================================================================
+\twocolumn[{
+\noindent{\LARGE\sffamily\bfseries\color{black} Residential IoT Energy Prediction and Optimal Sensor Placement: A Temporal Leakage Audit and SHAP-Based Pruning Study}\par\vspace{0.22cm}
+
+\noindent{\normalsize\sffamily\bfseries\color{navy} HAKAN KOCADA\u{G}\textsuperscript{1} AND ALI MOJARRAD\textsuperscript{2}}\par\vspace{0.08cm}
+\noindent{\footnotesize\sffamily\color{muted} Department of Software Engineering, Faculty of Engineering, Erciyes University, Kayseri 38280, T\"{u}rkiye}\par\vspace{0.04cm}
+\noindent{\footnotesize\sffamily\color{muted} \textsuperscript{1}\texttt{1031510122@erciyes.edu.tr} \quad$\cdot$\quad \textsuperscript{2}\texttt{1031510100@erciyes.edu.tr}}\par\vspace{0.04cm}
+\noindent{\footnotesize\sffamily\color{muted} Course: Introduction to Data Science \quad$\cdot$\quad Instructor: Assistant Professor Rukiye Nur Ka\c{c}maz}\par\vspace{0.26cm}
+
+\noindent{\small\sffamily\bfseries\color{ieeeblue} ABSTRACT}\hspace{0.5em}{\small Predicting household appliance energy from wireless room sensors may appear easier under shuffled evaluation than it is on future data. Using the UCI Appliances Energy Prediction dataset (19,735 ten-minute records), we compare linear and tree-based models under random and chronological splits, and study sensor pruning with SHAP. On a random 75/25 split, XGBoost reaches $63.62\text{ Wh}$ RMSE. However, $93.57\%$ of test rows lie within 10 minutes of a training row. On unseen May data, unregularized trees fail, while the best regularized model using the same base features reaches $R^2 = 0.178$. Exploratory temperature and humidity rate-of-change features raise LightGBM to $R^2 = 0.229$. A three-room kit (T3, T9, T8) reaches $R^2$ of about $0.166$, exceeding the matched nine-sensor baseline. These findings come from one house over 4.5 months and need validation across homes and seasons.}\par\vspace{0.18cm}
+
+\noindent{\small\sffamily\bfseries\color{ieeeblue} INDEX TERMS}\hspace{0.5em}{\small Appliance energy prediction, chronological cross-validation, Duan smearing, explainable AI, residential IoT, sensor placement, SHAP, temporal leakage, XGBoost.}\par\vspace{0.32cm}
+}]
+\thispagestyle{plain}
+
+% ==============================================================================
+% SECTION I: INTRODUCTION
+% ==============================================================================
+\section{Introduction}
+
+Wiring an electrical sub-meter onto every household circuit is costly, intrusive, and impractical for most existing homes. A simpler alternative places battery-powered wireless sensors around the house to log room temperature and relative humidity, then combines those ambient measurements with clock time and local weather to estimate whole-house appliance electricity use \cite{amasyali2018}. When ovens, washing machines, dishwashers, or dryers run, they release heat \cite{ruellan2016} and often moisture into nearby rooms, while indoor climate shifts also reflect occupant presence \cite{candanedo2016}. Turning those indirect room signatures into reliable 10-minute estimates at the noisy single-household low-voltage level \cite{haben2021} is a practical data science problem.
+
+\subsection{Problem Statement}
+
+In the widely used UCI \#374 dataset collected from a Belgian passive house, Candanedo et al.\ \cite{candanedo2017} deployed nine ZigBee wireless nodes across two floors and evaluated regression models on a randomly shuffled 75/25 split. Examining that benchmark closely reveals two practical problems. First, nine wireless sensor nodes are expensive to purchase, calibrate, and maintain on batteries, yet the 2017 authors explicitly left optimal indoor sensor placement as open work. Second, randomly shuffling 10-minute building telemetry breaks chronological order. Because indoor temperatures and linearly interpolated hourly airport weather readings change very slowly across 10-minute intervals, random splits allow deep trees to interpolate between neighboring timestamps rather than predict genuinely unseen days.
+
+\subsection{Scope and Research Questions}
+
+We audit the full 19,735-row UCI \#374 dataset from data integrity checks through domain feature engineering, preprocessing-leak-free model benchmarking, out-of-time validation, modality ablation, and SHapley Additive exPlanations (SHAP)-based room pruning. To avoid mixing benchmark comparability with temporal leakage, we run both sensor ablation (RQ3) and sensor pruning (RQ4) on the standard random 75/25 split (matching \cite{candanedo2017}) and again on the temporally leak-free chronological split. Four questions structure the experiments:
+
+\begin{itemize}
+    \item \textbf{RQ1 (Linear Models and Hybrid Trade-Offs):} How much do engineered physics features, a $\ln(1+\text{Wh})$ target transform (with and without Duan's smearing correction), and L1 LassoCV regularization improve linear Root Mean Squared Error (RMSE), Mean Absolute Error (MAE), and synthetic noise pruning, and can standalone linear models or a two-stage Lasso+RF hybrid close the gap with tree ensembles?
+    \item \textbf{RQ2 (Temporal Leakage Audit):} Do randomly shuffled splits leak timestamps through slowly varying weather signals and inflate tree accuracy relative to unseen future weeks and expanding-window temporal cross-validation?
+    \item \textbf{RQ3 (Auxiliary Sensor Modality Ablation):} Are the wired lighting sub-meter and external airport weather station necessary once indoor wireless sensors and clock time are available, both on shuffled splits and out-of-time?
+    \item \textbf{RQ4 (Optimal Room Sensor Pruning):} Can train-only SHAP rankings trim nine wireless nodes down to a compact three-sensor kit without sacrificing predictive accuracy, and does pruning hold up chronologically?
+\end{itemize}
+
+% ==============================================================================
+% SECTION II: AIM OF THE PROJECT
+% ==============================================================================
+\section{Aim of the Project}
+
+Our goal is to predict 10-minute residential appliance energy (in Watt-hours) cleanly, test whether predictive performance survives real future weather without temporal leakage, and minimize physical room-sensor hardware. We set four measurable targets: (1) construct a preprocessing-leak-free 24-pipeline benchmark (plus Extra Trees and Lasso+RF comparisons) that matches or beats the 2017 GBM benchmark ($66.65\text{ Wh}$ RMSE, $35.22\text{ Wh}$ MAE) with far fewer trees; (2) quantify the exact accuracy drop from shuffled splits to an unseen May block and 4-fold expanding-window temporal CV; (3) measure the Wh and $R^2$ impact of dropping wired lights and airport weather under both split regimes; and (4) identify a minimal multi-floor room-sensor kit using SHAP attributions and verify its performance both randomly and chronologically.
+
+% ==============================================================================
+% SECTION III: LITERATURE REVIEW
+% ==============================================================================
+\section{Literature Review}
+
+Candanedo et al.\ \cite{candanedo2017} released the UCI \#374 dataset and tested Ordinary Least Squares (OLS) linear regression, radial Support Vector Machines (SVM), Random Forest (RF), and Gradient Boosting Machines (GBM) \cite{friedman2001}. Their GBM achieved the lowest RMSE and highest $R^2$ of the four full-feature models ($66.65\text{ Wh}$ RMSE, $35.22\text{ Wh}$ MAE, $R^2 = 0.57$; the lowest MAE was $31.36\text{ Wh}$, from the radial SVM) using 10,900 trees, though train $R^2$ reached $0.97$ versus $0.57$ on test. OLS stayed at $R^2 = 0.16$. Their study used only a shuffled split, kept all nine ZigBee nodes, and noted in Section 3.6 that optimal indoor placement remained open work.
+
+Subsequent studies directly extended UCI \#374 and low-energy wireless sensor network (WSN) prediction along three fronts. Assadian and Assadian \cite{assadian2023} benchmarked multiple regressors on UCI \#374 and showed that a tuned Extra Trees Regressor achieved strong test-set variance explained ($R^2 \approx 0.66$ on test, $0.99$ on train), demonstrating high non-lagged tree capacity without a reported chronological test. Lu, Lu, and Kassymova \cite{lu2026} performed a leakage-aware benchmark on the same public smart-home dataset using blocked temporal cross-validation and regularized linear baselines (including Ridge regression), confirming that shuffled splits substantially inflate tree performance relative to forward-time blocks. Li et al.\ \cite{li2026} proposed a two-stage hybrid framework (Lasso-RF-Net) for wireless sensor networks in low-energy buildings, pairing sparse L1 feature selection with Random Forest residual learning to beat standalone Lasso and standalone Random Forest on MSE.
+
+Broader energy studies from 2022 to 2026 paired machine learning with explainability methods such as SHAP, an area reviewed for load forecasting in \cite{baur2024}. Moon, Rho, and Baik \cite{moon2022} compared tree-based ensembles (Random Forest, XGBoost, and LightGBM) with Shapley values for explainable load forecasting of educational buildings, while van Zyl, Ye, and Naidoo \cite{vanzyl2024} demonstrated that SHAP can guide feature selection in CNN-based national demand forecasting. Cui et al.\ \cite{cui2024} applied LightGBM and CatBoost with SHAP to U.S. Energy Information Administration (EIA) Residential Energy Consumption Survey (RECS) data (periodic national survey records without indoor room sensors), separating apartments from single-family homes. Baqer and Rashidi-Khazaee \cite{baqer2025} combined XGBoost with Bayesian hyperparameter search (TPE-XGB) on static building thermal design parameters (a non-time-series heating/cooling benchmark). Szel\k{a}g et al.\ \cite{szelag2026} evaluated day-ahead XGBoost forecasting on the aggregated hourly load of roughly 300 Polish households and audited SHAP ranking stability across configurations, finding that top drivers stayed consistent while the ranks of some other variables shifted. Table \ref{tab:lit_review} compares the core empirical benchmarks with ours, distinguishing domain differences from methodological gaps.
+
+\begin{table*}[t]
+    \centering
+    \caption{Summary of Prior Studies, Datasets, Methods, Strengths, and Scope Differences or Open Gaps}
+    \label{tab:lit_review}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{@{}p{2.9cm}p{3.3cm}p{2.7cm}XX@{}}
+        \toprule
+        \textbf{Study} & \textbf{Dataset (Source \& Scope)} & \textbf{Methods} & \textbf{Main Strength} & \textbf{Scope Difference / Open Gap} \\
+        \midrule
+        Candanedo et al.\ (2017) \cite{candanedo2017} & UCI \#374 Belgian house; 19,735 $\times$ 29 (10-min, 137 d) & OLS, SVM, RF, GBM & Original dataset \& modality ablation & Shuffled split only; 10.9k trees; kept all 9 nodes \\
+        \addlinespace[2pt]
+        Assadian \& Assadian (2023) \cite{assadian2023} & UCI \#374 Belgian house (non-lagged smart-home data) & MLR, SVR, RF, GB, XGB, Extra Trees & High test-set fit via Extra Trees & No chronological test reported; no pruning \\
+        \addlinespace[2pt]
+        Cui et al.\ (2024) \cite{cui2024} & U.S. EIA RECS periodic survey (apartments \& homes) & LightGBM, CatBoost + SHAP & Building-type SHAP driver analysis & Different domain: periodic survey, no indoor WSN nodes \\
+        \addlinespace[2pt]
+        Baqer \& Rashidi-Khazaee (2025) \cite{baqer2025} & Residential building design dataset (heating/cooling) & Bayesian XGBoost (TPE-XGB) & Systematic Bayesian (TPE) hyperparameter search & Different domain: static design inputs, no time series \\
+        \addlinespace[2pt]
+        Lu, Lu \& Kassymova (2026) \cite{lu2026} & Public UCI \#374 smart-home dataset & Blocked temporal CV, Ridge, trees & Leakage-aware out-of-time benchmark & No SHAP-guided physical room-sensor pruning \\
+        \addlinespace[2pt]
+        Li et al.\ (2026) \cite{li2026} & UCI \#374 Belgian house (main case) + 3 non-building benchmarks & Hybrid Lasso-RF-Net (2-stage) & Sparse selection + residual nonlinear fit & Focuses on MSE accuracy; no chronological SHAP kit \\
+        \addlinespace[2pt]
+        Szel\k{a}g et al.\ (2026) \cite{szelag2026} & Polish G11 aggregated load ($\sim$300 homes, hourly) & XGBoost + SHAP rank audit & Verified SHAP stability across setups & Relies on power lags; no physical node removal \\
+        \addlinespace[2pt]
+        \textbf{This Study (2026)} & UCI \#374 house; 19,735 $\times$ 29 $\rightarrow$ 64 features & OLS, Ridge, Lasso, RF, ET, XGB, LGBM + SHAP & 24 pipelines + temporal CV + chrono RQ3/RQ4 pruning & Single house, 4.5 mo (no summer cooling data) \\
+        \bottomrule
+    \end{tabularx}
+\end{table*}
+
+\subsection{How Our Setup Extends Prior Work}
+
+Instead of optimizing one model on a single shuffled split, we test where standard workflows hold up and where they break. We include a 9-component Principal Component Analysis (\texttt{PCA\_9}) negative control to compare statistical compression against physical room removal, and we check both naive exponentiation and Duan's smearing correction \cite{duan1983} on log-transformed targets across random and chronological splits. We also pair a single unseen May holdout with 4-fold expanding-window temporal cross-validation, use time-aware validation for the linear and boosting models, and compare against Extra Trees \cite{assadian2023}, RidgeCV (cf.\ Ridge in \cite{lu2026}), and a two-stage Lasso+RF hybrid \cite{li2026}. Finally, we extend both modality ablation (RQ3) and train-only SHAP room pruning ($k = 0 \dots 9$, RQ4) directly into the leak-free chronological regime. Building on the leakage-aware comparison of Lu et al.\ \cite{lu2026}, we examine the mechanism behind the gap and extend chronological evaluation to physical sensor pruning.
+
+% ==============================================================================
+% SECTION IV: MATERIALS
+% ==============================================================================
+\section{Materials}
+
+\subsection{Dataset Description}
+
+All experiments use the public UCI Appliances Energy Prediction dataset (\#374 \cite{uci374}), logged in Stambruges, Belgium \cite{candanedo2017}. The CSV file ($11.41\text{ MiB}$) contains 19,735 rows and 29 columns sampled every 10 minutes over 137 days, from 11 January 2016 (17:00) through 27 May 2016 (18:00). Fig.\ \ref{fig:house} shows the monitored two-story, $280\,\text{m}^2$ passive house equipped with heat recovery ventilation (HRV).
+
+\begin{figure}[t]
+    \centering
+    \safeimg{0.92\linewidth}{figures/fig01_house.jpg}
+    \caption{Monitored $280\,\text{m}^2$ Belgian passive house in Stambruges, Belgium (source: Candanedo et al.\ \cite{candanedo2017}, Fig.\ 2, left).}
+    \label{fig:house}
+\end{figure}
+
+Table \ref{tab:variables} inventories all 29 native columns: one timestamp (\texttt{date}), one continuous regression target (\texttt{Appliances}, whole-house appliance energy in Wh per 10-minute interval), and 27 raw predictors comprising a wired lighting sub-meter (\texttt{lights}), 18 ZigBee temperature and humidity channels across eight indoor rooms plus a north exterior wall (\texttt{T1}--\texttt{T9}, \texttt{RH\_1}--\texttt{RH\_9}), six hourly weather series from nearby Chi\`{e}vres Airport linearly interpolated to 10-minute steps, and two identical synthetic uniform-noise columns (\texttt{rv1}, \texttt{rv2}).
+
+\begin{table*}[t]
+    \centering
+    \caption{Inventory of All 29 Native Columns in the UCI \#374 Dataset}
+    \label{tab:variables}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{@{}p{2.3cm}p{5.0cm}cp{3.0cm}X@{}}
+        \toprule
+        \textbf{Group} & \textbf{Columns} & \textbf{Count} & \textbf{Units / Type} & \textbf{Role in Study} \\
+        \midrule
+        Timestamp & \texttt{date} & 1 & YYYY-MM-DD HH:MM:SS & Indexing \& time splits \\
+        Target ($y$) & \texttt{Appliances} & 1 & Wh (int, 10-Wh steps) & Continuous target \\
+        Sub-meter & \texttt{lights} & 1 & Wh (int, 10-Wh steps) & Wired lights (RQ3) \\
+        Indoor Temp. & \texttt{T1}--\texttt{T5}, \texttt{T7}--\texttt{T9} (8 rooms) & 8 & $^{\circ}\text{C}$ (float64) & Indoor ZigBee nodes \\
+        Indoor Hum. & \texttt{RH\_1}--\texttt{RH\_5}, \texttt{RH\_7}--\texttt{RH\_9} & 8 & \% (float64) & Indoor ZigBee nodes \\
+        Exterior Node & \texttt{T6}, \texttt{RH\_6} (north wall) & 2 & $^{\circ}\text{C}$, \% (float64) & Outdoor ZigBee node \\
+        Weather & \texttt{T\_out}, \texttt{Press\_mm\_hg}, \texttt{RH\_out}, \texttt{Windspeed}, \texttt{Visibility}, \texttt{Tdewpoint} & 6 & $^{\circ}\text{C}$, mmHg, \%, m/s, km, $^{\circ}\text{C}$ & Chi\`{e}vres Airport telemetry (interpolated) \\
+        Noise Control & \texttt{rv1}, \texttt{rv2} & 2 & Uniform $[0,50]$ ($r=1$) & Noise filter test (RQ1) \\
+        \bottomrule
+    \end{tabularx}
+\end{table*}
+
+Because \texttt{Appliances} is a continuous energy measurement rather than discrete class labels, categorical class balances and image annotation schemas do not apply. Readings appear in 92 discrete 10-Wh steps from $10\text{ Wh}$ to $1,080\text{ Wh}$. Most intervals stay near standby baseload: the mode is $50\text{ Wh}$ (4,368 rows, $22.1\%$) and the median is $60.0\text{ Wh}$, whereas heavy surges pull the mean to $97.69\text{ Wh}$ (SD $102.52\text{ Wh}$), yielding skewness $3.39$ and excess kurtosis $13.67$. Averaging all 144 exact 10-minute daily slots (Fig.\ \ref{fig:diurnal}) shows overnight load dipping to $47.2\text{ Wh}$ at 03:20 and jumping more than fourfold to $216.4\text{ Wh}$ at 18:50.
+
+\begin{figure*}[t]
+    \centering
+    \safeimg{0.84\textwidth}{figures/fig02_diurnal_profile.png}
+    \caption{Exact 144-slot (10-minute) daily appliance load profile showing 10-minute mean with 95\% confidence interval, dashed median, overall mean ($97.7\text{ Wh}$), overnight minimum (03:20), and evening peak (18:50).}
+    \label{fig:diurnal}
+\end{figure*}
+
+\subsection{Data Properties and Pre-processing}
+
+Image transforms (resizing, rotation, blur) do not apply to physical sensor series because synthetic perturbations violate indoor thermal dynamics. Instead, we ran five tabular preparation steps:
+
+\begin{enumerate}
+    \item \textbf{Audit:} Zero missing values ($0.00\%$), zero duplicate rows or timestamps, and exact 10-minute spacing across all 19,734 consecutive intervals.
+    \item \textbf{Outlier Check (Zero Rows Deleted):} Four detectors audited extreme values: Interquartile Range (IQR, $> 175\text{ Wh}$) flagged 2,138 rows ($10.83\%$); Z-score $> 3.0$ flagged 540 rows ($2.74\%$); 1D Density-Based Spatial Clustering of Applications with Noise (DBSCAN) applied to the \texttt{Appliances} target ($\epsilon = 35$, $\text{min\_samples} = 5$) isolated the two largest surges ($1,080\text{ Wh}$ on 16 Jan 18:50 and $1,070\text{ Wh}$ on 21 Jan 18:50); and input-space Local Outlier Factor (LOF, $n_{\text{neighbors}} = 20$) flagged 29 rows ($0.15\%$). Because surges cluster consistently during cooking and laundry hours (10:00--13:00 and 17:00--20:00), all 19,735 rows were retained.
+    \item \textbf{Target Transform and Retransformation Bias:} We compare raw \texttt{Appliances} (\texttt{Raw\_Wh}) against $\tilde{y} = \ln(1+y)$ (\texttt{Log1p\_Wh}) inside \texttt{TransformedTargetRegressor}. As Fig.\ \ref{fig:target_dist} shows, $\ln(1+\text{Wh})$ cuts skewness from $3.39$ to $1.19$, excess kurtosis from $13.67$ to $1.59$, and lifts target Normal Q-Q $R^2$ from $0.58$ to $0.90$. However, by Jensen's inequality ($\exp(\mathbb{E}[\ln(1+y)\mid X]) \le \mathbb{E}[1+y\mid X]$), naive inversion $\hat{y} = \max(0, \exp(\hat{\tilde{y}})-1)$ estimates the conditional geometric mean (closer to the median than the mean). In plain terms, fitting on the log scale pulls predictions toward typical standby loads, which lowers everyday absolute error (MAE) but systematically underpredicts rare high-power surges (hurting RMSE and $R^2$). To separate target-scale regularization from this retransformation bias, we also evaluate training-only Duan's smearing estimator \cite{duan1983}, given in Eq.~\eqref{eq:duan},
+    \begin{equation}
+        \hat{y}_{\text{Duan}} = \max\!\left(0,\, \hat{s}\exp(\hat{\tilde{y}}) - 1\right), \quad
+        \hat{s} = \frac{1}{n_{\text{tr}}}\sum_{i=1}^{n_{\text{tr}}}\exp\!\left(\tilde{y}_i - \hat{\tilde{y}}_i\right),
+        \label{eq:duan}
+    \end{equation}
+    where $\hat{s}$ is computed strictly on training residuals.
+    \item \textbf{Feature Engineering (27 $\rightarrow$ 64 Features) and \texttt{PCA\_9} Control:} From 27 native columns we built 64 features (\texttt{Engineered\_Physical}): 18 clock/calendar variables (\texttt{NSM} seconds from midnight, \texttt{WeekStatus}, three-order Fourier harmonics $\sin(2\pi k\cdot\text{NSM}/86400)$ and $\cos(2\pi k\cdot\text{NSM}/86400)$ for $k\in\{1,2,3\}$, three peak/trough indicators, and seven weekday dummies) plus 19 thermodynamic and lighting variables (indoor mean/std temperature and mean humidity, five $\Delta T$ gradients, three room anomalies $T_i - \bar{T}_{\text{indoor}}$ for $T_1$--$T_3$, four $\Delta\text{RH}$ gradients, kitchen and laundry $T\times\text{RH}$ products, and two lighting transforms). Dropping synthetic noise columns \texttt{rv1} and \texttt{rv2} yields the 62-feature \texttt{S1 (Full)} matrix used in equal-parity chronological and ablation runs. We also evaluate a 28-column \texttt{Raw\_Sensors} baseline (27 raw + \texttt{NSM}) and a 9-component \texttt{PCA\_9} negative control that projects the standardized 28-column \texttt{Raw\_Sensors} matrix inside each training fold, capturing $90.50\%$ of training-fold variance (12 components are required for $95\%$).
+    \item \textbf{Model-Aware Scaling:} Predictors span disparate scales ($15$--$30\,^{\circ}\text{C}$, $730$--$770\text{ mmHg}$, $0$--$85{,}800\text{ s}$). We place \texttt{StandardScaler} inside a scikit-learn \texttt{Pipeline} strictly after splitting for linear models (OLS, RidgeCV, LassoCV) and \texttt{PCA\_9}, fitting $\mu_j$ and $\sigma_j$ on training rows only. Tree ensembles on Raw and Engineered features keep unscaled physical units because threshold splits are invariant to monotonic rescaling.
+\end{enumerate}
+
+\begin{figure*}[t]
+    \centering
+    \safeimg{0.88\textwidth}{figures/fig03_target_distribution.png}
+    \caption{Exact discrete distribution of all 92 target values before (left, raw Wh) and after (right, $\ln(1+\text{Wh})$) logarithmic transformation, with vertical dashed lines showing median and mean.}
+    \label{fig:target_dist}
+\end{figure*}
+
+Centered Variance Inflation Factor (VIF) diagnostics across the 26 distinct continuous predictors (excluding exact duplicate \texttt{rv2}, where $r = 1.0000$ with \texttt{rv1}) flag 15 variables above $\text{VIF} > 10$ (Fig.\ \ref{fig:vif}), led by outdoor weather (\texttt{T\_out} $= 146.8$, \texttt{Tdewpoint} $= 86.1$, \texttt{RH\_out} $= 49.2$) and HRV-coupled rooms (\texttt{T6} $= 33.5$, \texttt{T2} $= 28.8$, \texttt{T9} $= 28.3$, with $r = 0.945$ between \texttt{T9} and \texttt{T7} and $r = 0.869$ between \texttt{T9} and \texttt{T8}).
+
+\begin{figure}[t]
+    \centering
+    \safeimg{\linewidth}{figures/fig04_vif_multicollinearity.png}
+    \caption{Centered Variance Inflation Factors (VIF) for the 15 continuous predictors exceeding $\text{VIF} = 10$.}
+    \label{fig:vif}
+\end{figure}
+
+% ==============================================================================
+% SECTION V: METHODS AND EXPERIMENTAL SETUP
+% ==============================================================================
+\section{Methods and Experimental Setup}
+
+\subsection{Data Splitting and Validation Strategy}
+
+All preprocessing (scaling, PCA projection, target transformation, and Duan smearing factors) is fitted strictly inside training folds. To separate benchmark comparability from out-of-time generalization and variance bounds, we run four evaluation protocols:
+
+\begin{itemize}
+    \item \textbf{Random 75/25 Split (Benchmark):} 14,803 training rows and 4,932 untouched test rows via \texttt{train\_test\_split(test\_size=4932, shuffle=True, random\_state=42)}, matching \cite{candanedo2017}.
+    \item \textbf{5-Fold Shuffled CV (Benchmark Variance):} Executed across 11 representative pipelines (\texttt{KFold(n\_splits=5, shuffle=True, random\_state=42)}, 3,947 rows/fold). Because shuffling preserves $\pm 10$-minute adjacency, this measures variance strictly under the interpolated benchmark regime.
+    \item \textbf{Chronological Future May Holdout:} First 14,803 timestamps (11 Jan 17:00 to 23 Apr 12:00) for training; final 4,932 timestamps (23 Apr 12:10 to 27 May 18:00) as a late-spring test block (``May'' for brevity; $21.9\%$ of rows are 23--30 April).
+    \item \textbf{4-Fold Expanding-Window Temporal Cross-Validation (TCV):} Using \texttt{TimeSeriesSplit(n\_splits=4)} across contiguous 3,947-row ($\sim$27-day) blocks covering Fold 1 (8 Feb--6 Mar, mean $T_{\text{out}} = 3.75\,^{\circ}\text{C}$), Fold 2 (6 Mar--2 Apr, $5.96\,^{\circ}\text{C}$), Fold 3 (2--30 Apr, $8.54\,^{\circ}\text{C}$), and Fold 4 (30 Apr--27 May, $13.64\,^{\circ}\text{C}$). This provides out-of-time mean $\pm$ SD across both in-season winter/spring blocks and warmer May, helping to distinguish temporal leakage from May-specific seasonal drift.
+\end{itemize}
+
+For internal model selection without touching test blocks, regularized boosting carves out an internal $15\%$ validation slice from training data (random slice on random splits; final $15\%$ of training time in every chronological run) for early stopping. Symmetrically, RidgeCV and LassoCV use inner 5-fold CV on random splits and time-aware inner \texttt{TimeSeriesSplit} in all chronological runs.
+
+\subsection{Models, Formulations, and SHAP Protocol}
+
+We evaluate eight regression models across four families: linear models (OLS, RidgeCV (cf.\ Ridge in \cite{lu2026}), LassoCV \cite{tibshirani1996}), bagging trees (Random Forest \cite{breiman2001}, Extra Trees \cite{assadian2023}), gradient boosting \cite{friedman2001} (XGBoost \cite{chen2016}, LightGBM \cite{ke2017}), and a two-stage Hybrid Lasso+RF residual model \cite{li2026}. The core preprocessing-leak-free tournament forms a $3 \times 2 \times 4 = 24$ pipeline grid (P01--P24, Table \ref{tab:grid}), while RidgeCV, Extra Trees, Hybrid Lasso+RF, and LightGBM expand our out-of-time and literature comparisons.
+
+For linear and PCA branches, input predictor $x_j$ is standardized using training-fold statistics $(\mu_j, \sigma_j)$ as in Eq.~\eqref{eq:scaler}:
+\begin{equation}
+    z_{ij} = \frac{x_{ij} - \mu_j}{\sigma_j}.
+    \label{eq:scaler}
+\end{equation}
+LassoCV minimizes squared error on the active target scale ($y$ or $\tilde{y}$) plus an L1 penalty (Eq.~\eqref{eq:lasso}) that shrinks noise weights (such as \texttt{rv1}, \texttt{rv2}) to exact zero:
+\begin{equation}
+    \min_{\beta_0, \beta} \left\{ \frac{1}{2n} \sum_{i=1}^{n} \left(y_i - \beta_0 - \sum_{j=1}^{p} z_{ij}\beta_j\right)^2 + \alpha \sum_{j=1}^{p} |\beta_j| \right\},
+    \label{eq:lasso}
+\end{equation}
+whereas RidgeCV minimizes the unnormalized objective $\sum_{i=1}^{n} (y_i - \hat{y}_i)^2 + \alpha \sum_{j=1}^{p} \beta_j^2$. XGBoost adds trees sequentially under \texttt{reg:squarederror} while regularizing leaf count $T$ and leaf weights $w_m$ (Eq.~\eqref{eq:xgb}):
+\begin{equation}
+\begin{split}
+    \mathcal{L}^{(t)} &= \frac{1}{2}\sum_{i=1}^{n} \left(y_i - \hat{y}_i^{(t-1)} - f_t(x_i)\right)^2 \\
+    &\quad + \gamma T + \frac{1}{2}\lambda \sum_{m=1}^{T} w_m^2 + \alpha \sum_{m=1}^{T} |w_m|.
+\end{split}
+\label{eq:xgb}
+\end{equation}
+Every model is scored in physical Wh using RMSE, MAE, Mean Absolute Percentage Error (MAPE), and unitless $R^2$ (Eq.~\eqref{eq:metrics}):
+\begin{align}
+    \text{RMSE} &= \sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2}, \quad
+    \text{MAE} = \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i|, \nonumber \\
+    \text{MAPE} &= \frac{100}{n}\sum_{i=1}^{n}\left|\frac{y_i - \hat{y}_i}{y_i}\right|, \quad
+    R^2 = 1 - \frac{\sum_{i=1}^{n}(y_i - \hat{y}_i)^2}{\sum_{i=1}^{n}(y_i - \bar{y})^2}.
+    \label{eq:metrics}
+\end{align}
+
+\begin{table}[t]
+    \centering
+    \caption{24-Pipeline Preprocessing-Leak-Free Grid ($3 \times 2 \times 4 = 24$)}
+    \label{tab:grid}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabularx}{\linewidth}{@{}p{1.6cm}cX@{}}
+        \toprule
+        \textbf{Dimension} & \textbf{N} & \textbf{Configurations} \\
+        \midrule
+        Feature Spaces & 3 & \texttt{Raw\_Sensors} (28), \texttt{Engineered} (64), \texttt{PCA\_9} (9, from 28 raw) \\
+        Target Scales & 2 & \texttt{Raw\_Wh}, \texttt{Log1p\_Wh} ($\tilde{y}=\ln(1+\text{Wh}) \rightarrow \text{Wh}$) \\
+        Core Models & 4 & OLS, LassoCV, Random Forest, XGBoost \\
+        \midrule
+        \textbf{Total Matrix} & \textbf{24} & \textbf{P01--P24} (model-aware scaling, scored in Wh) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\textbf{SHAP Sensor Placement Protocol (RQ4):} To map attributions cleanly one-to-one to physical wireless nodes, we define a dedicated \textbf{42-feature base environmental matrix} combining all 18 raw ZigBee channels (\texttt{T1}--\texttt{T9}, \texttt{RH\_1}--\texttt{RH\_9}), the 6 raw airport weather variables, and the 18 engineered clock/calendar features, omitting \texttt{lights} and the 17 cross-room/weather derived composites present in \texttt{S2 (59)}. For each node $k \in \{1,\dots,9\}$, we sum mean $|\text{SHAP}(T_k)| + |\text{SHAP}(\text{RH}_k)|$ and normalize across all nine nodes. On the random split, TreeSHAP \cite{lundberg2017, lundberg2020} uses regularized XGBoost on \texttt{Raw\_Wh} and LinearSHAP uses standardized LassoCV on \texttt{Log1p\_Wh} (initially evaluated on the test matrix in \texttt{src/04}; we also verified strictly training-only TreeSHAP to rule out selection-leakage rank shifts). On the chronological May split, both LightGBM TreeSHAP and time-aware LassoCV LinearSHAP are computed \textbf{strictly on the Jan--23 Apr training set} before re-training models for $k = 0 \dots 9$ active zones (augmenting subsets with within-subset thermal mean, spread, and range when $k \ge 2$). Because indoor temperatures are strongly collinear ($r = 0.945$ between \texttt{T9} and \texttt{T7}; $r = 0.869$ with \texttt{T8}), static global SHAP splits credit among correlated rooms \cite{molnar2022}; we therefore cross-check top kits directly head-to-head.
+
+\subsection{Software Environment, Hyperparameter Configuration, and Code}
+
+All runs executed on Windows 11 (13th Gen Intel Core i7-13700H, 32 GB RAM) with Python 3.13.5, \texttt{scikit-learn} 1.6.1 \cite{pedregosa2011}, \texttt{xgboost} 3.4.1 \cite{chen2016}, \texttt{lightgbm} 4.7.0 \cite{ke2017}, \texttt{shap} 0.54.1 \cite{lundberg2017}, \texttt{numpy} 2.1.3, \texttt{pandas} 2.2.3, \texttt{scipy} 1.15.3, \texttt{statsmodels} 0.14.4, and \texttt{matplotlib} 3.10.0 (\texttt{random\_state=42}). All tournament and chronological CSV outputs were generated on this exact stack with fixed seeds. Fixed tree hyperparameters (Table \ref{tab:exp_params}) use regularized settings (with tighter depth and penalty constraints in chronological regimes to limit seasonal extrapolation), while iteration counts are selected via early stopping on the internal 85/15 validation tail. Figs.\ \ref{fig:code_feat}, \ref{fig:code_pipe}, and \ref{fig:code_chrono} show repository code excerpts \cite{kocadag2026code}.
+
+\begin{table*}[t]
+    \centering
+    \caption{Complete Model Hyperparameters Across the 24-Pipeline Tournament, Chronological Audits, and RQ3/RQ4 Runs}
+    \label{tab:exp_params}
+    \scriptsize
+    \begin{tabularx}{\textwidth}{@{}p{3.4cm}p{2.3cm}X@{}}
+        \toprule
+        \textbf{Model} & \textbf{Experiment} & \textbf{Key Hyperparameters (Fixed or Inner-CV Tuned)} \\
+        \midrule
+        OLS & P01--P24, Chrono & \texttt{LinearRegression(n\_jobs=-1)}, \texttt{StandardScaler} inside Pipeline \\
+        RidgeCV & Chrono, TCV & 50 log-spaced $\alpha \in [10^{-2}, 10^{5}]$, inner \texttt{TimeSeriesSplit} (5-fold random) \\
+        LassoCV & P01--P24 / Chrono & P01--P24: 30 log-spaced $\alpha$ ($10^{-2.45}$--$10^{0.5}$ Log; $10^{-1.5}$--$10^{1.5}$ Raw), \texttt{cv=5}; Chrono/RQ4: 35 $\alpha \in [10^{-4}, 10^{1}]$; random SHAP: 50 $\alpha \in [10^{-5}, 10^{1}]$; hybrid: 35 $\alpha \in [10^{-3}, 10^{2}]$, inner \texttt{TimeSeriesSplit} on Chrono \\
+        Random Forest & P01--P24 / Chrono & P01--P24: 180 trees, \texttt{max\_depth=20}, \texttt{min\_leaf=4}, \texttt{max\_features=0.55}; Chrono reg.: 300 trees, \texttt{max\_depth=8}, \texttt{min\_leaf=25}, \texttt{max\_features=0.5} (unpruned: \texttt{max\_depth=None}) \\
+        Extra Trees & Benchmark, Chrono & Deep: 200 trees, \texttt{max\_depth=None}, \texttt{min\_leaf=1}, \texttt{max\_features=0.75}; Reg.\ Chrono: \texttt{max\_depth=8}, \texttt{min\_leaf=25}, \texttt{max\_features=0.6} \\
+        Hybrid Lasso+RF & Benchmark, Chrono & Stage 1: \texttt{LassoCV} (inner \texttt{TimeSeriesSplit} on Chrono); Stage 2: RF on residuals using active features (180 trees, \texttt{max\_depth=18/6}, \texttt{min\_leaf=4/30}) \\
+        XGBoost (P12 / P16) & P01--P24 & 1,800 trees, \texttt{max\_depth=6}, \texttt{lr=0.035}, \texttt{subsample=0.80}, \texttt{colsample=0.75}, \texttt{min\_child\_weight=10}, $\alpha=2.0$, $\lambda=10.0$ \\
+        XGBoost (RQ3 / RQ4 Rand.) & Ablation, Pruning & 2,200 (RQ3) / 1,800 (RQ4) trees, \texttt{max\_depth=6}, \texttt{lr=0.03}, \texttt{subsample=0.80}, \texttt{colsample=0.80}, \texttt{min\_child\_weight=10}, $\alpha=2.0$, $\lambda=10.0$, \texttt{early\_stopping=50} \\
+        GBM (Unreg., \texttt{xgb}) & Chrono, TCV & Instantiated via \texttt{xgb.XGBRegressor}: 1,500 trees, \texttt{max\_depth=5}, \texttt{lr=0.05}, \texttt{subsample=1.0}, \texttt{colsample=1.0}, \texttt{min\_child\_weight=1}, $\alpha=0$, $\lambda=0$ \\
+        XGBoost (Chrono, TCV) & Chrono, TCV & 2,500 (TCV: 2,000) trees, \texttt{max\_depth=3}, \texttt{lr=0.03}, \texttt{subsample=0.80}, \texttt{colsample=0.75}, \texttt{min\_child\_weight=30}, raw: $(\alpha=10, \lambda=50)$, log: $(\alpha=5, \lambda=25)$, \texttt{early\_stopping=60} \\
+        LightGBM (Chrono, TCV) & Chrono, RQ3/4 & 2,500 (TCV: 2,000) trees, \texttt{num\_leaves=15}, \texttt{max\_depth=4}, \texttt{lr=0.03}, \texttt{subsample=0.80}, \texttt{colsample=0.75}, \texttt{min\_child\_samples=60}, raw: $(\alpha=10, \lambda=50)$, log: $(\alpha=5, \lambda=25)$, \texttt{early\_stopping=60} \\
+        \bottomrule
+    \end{tabularx}
+\end{table*}
+
+\begin{figure*}[t]
+    \centering
+    \safeimg{0.78\textwidth}{figures/fig09_code_features.png}
+    \caption{Code excerpt for cyclical clock harmonics and room thermodynamic gradient engineering (\texttt{src/05\_modular\_pipeline\_tournament.py}, lines 124--166).}
+    \label{fig:code_feat}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \safeimg{0.78\textwidth}{figures/fig10_code_pipeline.png}
+    \caption{Code excerpt for the preprocessing-leak-free model-aware \texttt{StandardScaler} \texttt{Pipeline} and \texttt{Log1p} \texttt{TransformedTargetRegressor} wrapper (\texttt{src/05\_modular\_pipeline\_tournament.py}, lines 356--391).}
+    \label{fig:code_pipe}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \safeimg{0.78\textwidth}{figures/fig11_code_chrono_split.png}
+    \caption{Code excerpt for the 85/15 internal validation carve-out (random vs.\ chronological) and unregularized GBM fit via \texttt{xgb.XGBRegressor} (\texttt{src/04\_autonomous\_literature\_experiments.py}, lines 757--782).}
+    \label{fig:code_chrono}
+\end{figure*}
+
+% ==============================================================================
+% SECTION VI: RESULTS
+% ==============================================================================
+\section{Results}
+
+Because appliance energy is a continuous Watt-hour regression target, classification metrics (Accuracy, Precision, Recall, F1, Confusion Matrix) do not apply. We present physical Watt-hour errors (RMSE, MAE, MAPE) and unitless $R^2$ cleanly separated across tables.
+
+\subsection{Random-Split Benchmark, Duan Smearing, and RQ1 Outcome}
+
+Table \ref{tab:wh_main} summarizes primary random-split baselines in physical Watt-hours alongside 5-fold shuffled CV stability and fit time, while Table \ref{tab:leaderboard24} reports all 24 tournament pipelines (P01--P24), including Duan-smeared RMSE and test-set residual Normal Q-Q $R^2$ (evaluated on raw-Wh residuals for raw models and log-scale residuals for log models).
+
+For linear models (\textbf{RQ1}), separating feature engineering from log retransformation reveals a clear trade-off. Starting from raw OLS (P01: $91.29\text{ Wh}$ RMSE, $52.74\text{ Wh}$ MAE, $R^2 = 0.161$), expanding from 28 to the 64-feature engineered matrix on raw Wh lifts OLS to $87.81\text{ Wh}$ RMSE / $R^2 = 0.224$ (P09) and LassoCV to $88.19\text{ Wh}$ / $R^2 = 0.217$ (P10) while shrinking both synthetic noise columns (\texttt{rv1}, \texttt{rv2}) to exact zero. Switching to $\ln(1+\text{Wh})$ with naive exponentiation (P14) cuts linear MAE by $19.6\%$ ($52.74 \rightarrow 42.41\text{ Wh}$), zeroes \texttt{rv1}/\texttt{rv2}, and raises test-set residual Normal Q-Q $R^2$ from $0.680$ (P01) to $0.924$ (P14) (on different residual scales), but pulls raw-Wh RMSE back to $90.85\text{ Wh}$ ($R^2 = 0.170$) due to Jensen's retransformation bias. Applying training-only Duan's smearing estimator ($\hat{s} = 1.180$) recovers P14 RMSE to $89.02\text{ Wh}$ ($R^2 = 0.203$) at the cost of higher MAE ($47.41\text{ Wh}$). A two-stage Hybrid Lasso+RF residual model (33 active features) bridges the linear-to-tree gap to $71.15\text{ Wh}$ RMSE ($36.63\text{ Wh}$ MAE, $R^2 = 0.491$).
+
+Standalone tree ensembles dominate the shuffled benchmark. Engineered Random Forest (P11) reaches $68.34\text{ Wh}$ RMSE ($33.40\text{ Wh}$ MAE, $R^2 = 0.530$). Raw-target XGBoost (P12) reaches $63.62\text{ Wh}$ Test RMSE ($31.09\text{ Wh}$ MAE, $R^2 = 0.593$; 5-fold CV $65.46 \pm 2.75\text{ Wh}$), improving on both metrics of the 2017 GBM benchmark ($66.65 / 35.22\text{ Wh}$, indicative comparison) with 1,800 trees rather than 10,900. Log-transformed XGBoost (P16) achieves the best tournament MAE at $28.71\text{ Wh}$ and $24.5\%$ MAPE ($18.5\%$ below 2017 GBM's $35.22\text{ Wh}$ and $8.5\%$ below its radial SVM's $31.36\text{ Wh}$) while raising residual Normal Q-Q $R^2$ from $0.664$ (P12) to $0.916$ (P16) (on different residual scales); its naive RMSE is $66.86\text{ Wh}$ (slightly above 2017's $66.65\text{ Wh}$), whereas Duan's smearing ($\hat{s} = 1.017$) brings P16 to $66.42\text{ Wh}$ RMSE ($R^2 = 0.556$) with almost identical MAE ($28.78\text{ Wh}$). Consistent with Assadian and Assadian \cite{assadian2023}, an unpruned non-lagged Extra Trees baseline on \texttt{S1 (62)} goes even lower on the random split ($61.22\text{ Wh}$ RMSE, $28.33\text{ Wh}$ MAE, $R^2 = 0.623$), though with a $1.000$ train $R^2$. By contrast, \texttt{PCA\_9} (P20) degrades XGBoost to $79.87\text{ Wh}$ RMSE ($R^2 = 0.358$). Thus, on the shuffled split, the answer to \textbf{RQ1} is \textbf{Mixed}: linear MAE drops sharply and noise columns hit exact zero, but linear $R^2$ remains near $0.17$--$0.22$ versus $0.53$--$0.62$ for trees. The exact-zero result holds for the restricted $\alpha$ grids in Table \ref{tab:exp_params}; with a wider grid, LassoCV keeps a small \texttt{rv1} coefficient ($0.0027$), and raw-feature P02 also retains \texttt{rv1}.
+
+\begin{table*}[t]
+    \centering
+    \caption{Primary Model Comparison on the 75/25 Random Split in Physical Watt-Hours (Wh), 5-Fold Shuffled CV, and Runtime}
+    \label{tab:wh_main}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{@{}lXrrrrr@{}}
+        \toprule
+        \textbf{Model / Pipeline} & \textbf{Role} & \textbf{RMSE (Wh)} & \textbf{5-Fold CV RMSE} & \textbf{MAE (Wh)} & \textbf{MAPE} & \textbf{Fit Time} \\
+        \midrule
+        2017 Study GBM \cite{candanedo2017} & Indicative benchmark (10.9k trees) & 66.65 & Not reported & 35.22 & 38.3\% & Not reported \\
+        OLS raw (P01) & Raw linear baseline & 91.29 & $93.66 \pm 3.52$ & 52.74 & 62.7\% & 0.05 s \\
+        OLS eng.\ raw (P09) & Highest linear $R^2$ ($0.224$) & 87.81 & $89.95 \pm 3.21$ & 51.23 & 60.7\% & 0.08 s \\
+        LassoCV + log (P14) & RQ1 sparse linear (Duan: 89.02) & 90.85 & $93.43 \pm 3.51$ & 42.41 & 38.2\% & 1.08 s \\
+        Hybrid Lasso+RF (S1) & Two-stage residual hybrid \cite{li2026} & 71.15 & -- & 36.63 & 39.5\% & 3.61 s \\
+        Random Forest (P11) & Regularized bagging ensemble & 68.34 & $70.59 \pm 2.80$ & 33.40 & 34.2\% & 7.43 s \\
+        \textbf{XGBoost raw (P12)} & \textbf{Best tournament RMSE (1.8k trees)} & \textbf{63.62} & \textbf{65.46 $\pm$ 2.75} & 31.09 & 31.6\% & 6.43 s \\
+        \textbf{XGBoost log (P16)} & \textbf{Best tournament MAE (Duan: 66.42)} & 66.86 & $69.79 \pm 3.48$ & \textbf{28.71} & \textbf{24.5\%} & 6.89 s \\
+        Extra Trees deep (S1) & Unpruned reference \cite{assadian2023} ($R^2 = 0.623$) & 61.22 & -- & 28.33 & 27.9\% & 2.87 s \\
+        \bottomrule
+    \end{tabularx}
+\end{table*}
+
+\begin{table*}[t]
+    \centering
+    \caption{Complete 24-Pipeline Holdout Leaderboard (P01--P24) Ranked on the Random 75/25 Split (Python 3.13.5, XGBoost 3.4.1)}
+    \label{tab:leaderboard24}
+    \scriptsize
+    \setlength{\tabcolsep}{4.5pt}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}ccllllrrrrrr@{}}
+        \toprule
+        \textbf{\#} & \textbf{Code} & \textbf{Features} & \textbf{Scaler} & \textbf{Target} & \textbf{Model} & \textbf{RMSE (Wh)} & \textbf{Duan RMSE} & \textbf{MAE (Wh)} & \textbf{Test $R^2$} & \textbf{Q-Q $R^2$} & \textbf{Time} \\
+        \midrule
+        1 & \textbf{P12} & Eng (64) & Identity & Raw Wh & XGBoost & \textbf{63.62} & -- & 31.09 & \textbf{0.593} & 0.664 & 6.43s \\
+        2 & P04 & Raw (28) & Identity & Raw Wh & XGBoost & 64.80 & -- & 32.47 & 0.577 & 0.677 & 4.29s \\
+        3 & \textbf{P16} & Eng (64) & Identity & Log1p & XGBoost & 66.86 & 66.42 & \textbf{28.71} & 0.550 & 0.916 & 6.89s \\
+        4 & P11 & Eng (64) & Identity & Raw Wh & RandomForest & 68.34 & -- & 33.40 & 0.530 & 0.636 & 7.43s \\
+        5 & P08 & Raw (28) & Identity & Log1p & XGBoost & 69.14 & 68.60 & 29.71 & 0.519 & 0.921 & 4.62s \\
+        6 & P03 & Raw (28) & Identity & Raw Wh & RandomForest & 69.46 & -- & 33.84 & 0.515 & 0.638 & 4.36s \\
+        7 & P15 & Eng (64) & Identity & Log1p & RandomForest & 73.53 & 72.64 & 30.70 & 0.456 & 0.899 & 7.17s \\
+        8 & P07 & Raw (28) & Identity & Log1p & RandomForest & 74.07 & 73.14 & 30.95 & 0.448 & 0.901 & 3.32s \\
+        9 & P20 & PCA\_9 (9) & StdScaler & Raw Wh & XGBoost & 79.87 & -- & 43.97 & 0.358 & 0.716 & 2.76s \\
+        10 & P19 & PCA\_9 (9) & StdScaler & Raw Wh & RandomForest & 81.92 & -- & 44.28 & 0.325 & 0.647 & 1.93s \\
+        11 & P24 & PCA\_9 (9) & StdScaler & Log1p & XGBoost & 82.67 & 81.76 & 37.12 & 0.312 & 0.924 & 3.03s \\
+        12 & P23 & PCA\_9 (9) & StdScaler & Log1p & RandomForest & 86.34 & 84.96 & 38.00 & 0.250 & 0.903 & 1.76s \\
+        13 & \textbf{P09} & Eng (64) & StdScaler & Raw Wh & OLS & 87.81 & -- & 51.23 & 0.224 & 0.713 & 0.08s \\
+        14 & \textbf{P10} & Eng (64) & StdScaler & Raw Wh & LassoCV & 88.19 & -- & 50.75 & 0.217 & 0.691 & 0.91s \\
+        15 & P13 & Eng (64) & StdScaler & Log1p & OLS & 90.45 & 89.01 & 42.41 & 0.177 & 0.930 & 0.06s \\
+        16 & \textbf{P14} & Eng (64) & StdScaler & Log1p & LassoCV & 90.85 & 89.02 & 42.41 & 0.170 & 0.924 & 1.08s \\
+        17 & \textbf{P01} & Raw (28) & StdScaler & Raw Wh & OLS & 91.29 & -- & 52.74 & 0.161 & 0.680 & 0.05s \\
+        18 & P02 & Raw (28) & StdScaler & Raw Wh & LassoCV & 91.33 & -- & 52.56 & 0.161 & 0.668 & 0.94s \\
+        19 & P05 & Raw (28) & StdScaler & Log1p & OLS & 94.31 & 93.06 & 44.50 & 0.105 & 0.914 & 0.07s \\
+        20 & P06 & Raw (28) & StdScaler & Log1p & LassoCV & 94.75 & 92.79 & 44.44 & 0.097 & 0.905 & 0.75s \\
+        21 & P17 & PCA\_9 (9) & StdScaler & Raw Wh & OLS & 95.02 & -- & 54.19 & 0.091 & 0.630 & 0.05s \\
+        22 & P18 & PCA\_9 (9) & StdScaler & Raw Wh & LassoCV & 95.14 & -- & 54.39 & 0.089 & 0.607 & 0.09s \\
+        23 & P21 & PCA\_9 (9) & StdScaler & Log1p & OLS & 97.70 & 95.64 & 45.74 & 0.040 & 0.899 & 0.06s \\
+        24 & P22 & PCA\_9 (9) & StdScaler & Log1p & LassoCV & 97.75 & 95.63 & 45.72 & 0.039 & 0.898 & 0.09s \\
+        \bottomrule
+    \end{tabular}}
+\end{table*}
+
+\subsection{Learning Curves, May Holdout, and 4-Fold Temporal CV (RQ2)}
+
+Moving forward in time exposes the random-split illusion immediately. Fig.\ \ref{fig:p12_lc} plots the exact same P12 XGBoost model (1,800 trees, 64 features, raw Wh) on shared axes under both splits. On the random 75/25 split (left), train RMSE drops to $26.68\text{ Wh}$ and test RMSE settles cleanly at $63.62\text{ Wh}$, matching Tables \ref{tab:wh_main} and \ref{tab:leaderboard24} identically. On unseen May data (right), train RMSE still falls to $25.68\text{ Wh}$, but test RMSE bottoms out at $83.34\text{ Wh}$ on tree 28 and climbs steadily to $157.71\text{ Wh}$ ($R^2 = -2.197$).
+
+\begin{figure*}[t]
+    \centering
+    \safeimg{0.88\textwidth}{figures/fig05_p12_learning_curves.png}
+    \caption{Identical P12 XGBoost model (1,800 trees, shared axes) on the random 75/25 split (left, converging cleanly to $63.62\text{ Wh}$) versus the chronological May split (right, test RMSE diverges after tree 28 to $157.71\text{ Wh}$).}
+    \label{fig:p12_lc}
+\end{figure*}
+
+Index inspection explains the mechanism: $93.57\%$ of random test rows lie within $\pm 10\text{ min}$ of a training row ($56.00\%$ have both $t-1$ and $t+1$ neighbors). Meanwhile, hourly Chi\`{e}vres Airport pressure interpolated to 10-minute steps has lag-1 autocorrelation $r_1 = 0.99996$ (\texttt{T\_out} $= 0.99956$). A diagnostic Random Forest given only (\texttt{Press\_mm\_hg}, \texttt{T\_out}, \texttt{RH\_out}, \texttt{Tdewpoint}, \texttt{NSM}) recovers the chronological timestamp index with $R^2 = 0.9088$ on the random split versus $-33.1044$ chronologically.
+
+Table \ref{tab:chrono_r2} and Fig.\ \ref{fig:chrono_collapse} compare all model families on the \textbf{exact same 62-feature \texttt{S1 (Full)} matrix} across the random split, the unseen May holdout, and 4-fold expanding-window temporal CV (mean $\pm$ SD across all four contiguous 27-day blocks). Every unregularized high-capacity tree collapses out-of-time: unregularized GBM (via \texttt{xgb.XGBRegressor}) falls to $R^2 = -6.747$ on Paper features ($245.49\text{ Wh}$ RMSE, $7.7\times$ mean-baseline MSE), $-18.810$ on 62 features, and $-6.507 \pm 7.662$ across the four temporal CV blocks (failing on every single block, $[-1.37, -3.72, -3.04, -17.90]$). Unpruned Random Forest drops to $-1.781$ in May, and deep Extra Trees (our strongest random-split model at $0.623$) drops to $-0.626$ in May and $-0.182 \pm 0.363$ across temporal CV.
+
+In contrast, regularized log-target models converge around $R^2 \approx 0.14$--$0.18$. Regularized log-transformed Random Forest leads both unseen May ($R^2 = +0.178$, $79.98\text{ Wh}$ RMSE) and 4-fold temporal CV ($+0.141 \pm 0.054$, $91.09 \pm 6.26\text{ Wh}$ RMSE, $43.23 \pm 1.74\text{ Wh}$ MAE). Time-aware RidgeCV log ($+0.159$, $80.87\text{ Wh}$) and LassoCV log ($+0.156$, $81.03\text{ Wh}$) slightly outperform regularized LightGBM log ($+0.149$, $81.38\text{ Wh}$) and XGBoost log ($+0.139$, $81.85\text{ Wh}$) in May, while regularized raw LightGBM ($+0.136 \pm 0.044$) and XGBoost ($+0.131 \pm 0.045$) lead temporal CV RMSE among boosting models. Hybrid Lasso+RF stays stable at $+0.124$ in May. Applying winter-trained Duan smearing factors ($\hat{s} = 1.11$--$1.20$) actually worsens unseen May RMSE slightly across all five log models tested (e.g., LassoCV $81.03 \rightarrow 81.75\text{ Wh}$; LightGBM $81.38 \rightarrow 81.89\text{ Wh}$) possibly because higher winter residual variance mildly over-scales spring loads. Even in-season winter and early-spring CV folds (Folds 1--3, before May) top out near $0.11$--$0.21$, suggesting that May weather alone does not explain the drop, although these folds cannot fully separate temporal leakage from seasonal shift. The answer to \textbf{RQ2} is \textbf{Yes}.
+
+\begin{figure*}[t]
+    \centering
+    \safeimg{0.88\textwidth}{figures/fig06_chrono_leakage.png}
+    \caption{Chronological May shift audit (RQ2). (a) Unregularized GBM (instantiated via \texttt{xgb.XGBRegressor}, Paper features) diverges to $245.49\text{ Wh}$ ($R^2 = -6.75$). (b) Equal-parity \texttt{S1 (62)} comparison: deep Extra Trees dominates random splits ($0.623$) but collapses in May ($-0.626$), whereas regularized RF, RidgeCV, LassoCV, LightGBM, and XGBoost stay positive.}
+    \label{fig:chrono_collapse}
+\end{figure*}
+
+\begin{table*}[t]
+    \centering
+    \caption{Equal-Parity Generalization Audit (Identical S1 = 62 Features Unless Noted): Random Split vs.\ Unseen May vs.\ 4-Fold Temporal CV}
+    \label{tab:chrono_r2}
+    \scriptsize
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabularx}{\textwidth}{@{}p{4.3cm}rrrrrrX@{}}
+        \toprule
+        \textbf{Model Configuration (Wh Scale)} & \textbf{Rand.\ $R^2$} & \textbf{May $R^2$} & \textbf{May RMSE} & \textbf{May MAE} & \textbf{TCV $R^2$ (Mean $\pm$ SD)} & \textbf{TCV RMSE (Wh)} & \textbf{Out-of-Time Behavior} \\
+        \midrule
+        GBM unreg.\ (\texttt{xgb}, Paper 33) & 0.560 & $-$6.747 & 245.49 & 187.62 & -- & -- & Severe collapse (7.7$\times$ MSE) \\
+        GBM unreg.\ (\texttt{xgb}, S1 62) & 0.556 & $-$18.810 & 392.58 & 301.63 & $-$6.507 $\pm$ 7.662 & 243.1 $\pm$ 105.7 & Fails on all 4 time blocks \\
+        P12 XGBoost (Eng 64, no stop) & 0.593 & $-$2.197 & 157.71 & 126.53 & -- & -- & Diverges after tree 28 \\
+        RF unpruned (S1 62) & 0.588 & $-$1.781 & 147.08 & 114.59 & -- & -- & Memorizes winter leaves \\
+        Extra Trees deep (S1 62) & \textbf{0.623} & $-$0.626 & 112.45 & 81.38 & $-$0.182 $\pm$ 0.363 & 105.4 $\pm$ 10.2 & Best random, fails forward \\
+        XGBoost raw (reg.\ + stop) & 0.580 & $-$0.032 & 89.59 & 61.21 & $+$0.131 $\pm$ 0.045 & 91.6 $\pm$ 4.6 & Stable in winter, drifts May \\
+        RF raw (reg., depth 8) & 0.452 & $-$0.002 & 88.28 & 58.48 & $+$0.128 $\pm$ 0.086 & 91.6 $\pm$ 3.5 & Strong Mar--Apr, flat May \\
+        LightGBM raw (reg.\ + stop) & 0.565 & $+$0.013 & 87.65 & 58.51 & $+$0.136 $\pm$ 0.044 & 91.3 $\pm$ 5.1 & Best raw boosting on TCV \\
+        Extra Trees reg.\ (depth 8) & 0.517 & $+$0.092 & 84.07 & 52.50 & -- & -- & Pruning rescues collapse \\
+        Hybrid Lasso+RF (S1 62) & 0.491 & $+$0.124 & 82.58 & 52.51 & -- & -- & Stable two-stage baseline \\
+        OLS log (S1 62) & 0.177 & $+$0.138 & 81.90 & \textbf{38.44} & $+$0.108 $\pm$ 0.032 & 92.8 $\pm$ 5.7 & Lowest TCV $R^2$ variance \\
+        XGBoost log (reg.\ + stop) & 0.549 & $+$0.139 & 81.85 & 42.12 & $+$0.106 $\pm$ 0.066 & 92.9 $\pm$ 6.3 & Stable, avoids collapse \\
+        LightGBM log (reg.\ + stop) & 0.557 & $+$0.149 & 81.38 & 40.99 & $+$0.102 $\pm$ 0.071 & 93.2 $\pm$ 7.0 & Lowest TCV MAE (42.5) \\
+        LassoCV log (TSCV inner) & 0.175 & $+$0.156 & 81.03 & 38.72 & $+$0.084 $\pm$ 0.066 & 94.0 $\pm$ 6.9 & Sparse, stable \\
+        RidgeCV log (TSCV inner) & 0.174 & $+$0.159 & 80.87 & 39.09 & $+$0.101 $\pm$ 0.062 & 93.2 $\pm$ 6.7 & Top linear model in May \\
+        \textbf{RF reg.\ log (depth 8)} & 0.375 & \textbf{$+$0.178} & \textbf{79.98} & 39.69 & \textbf{$+$0.141 $\pm$ 0.054} & \textbf{91.1 $\pm$ 6.3} & \textbf{Best overall May \& TCV} \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{2pt}
+    {\raggedright\scriptsize\textit{Note:} \texttt{Paper 33} (\texttt{paper\_clean} in \texttt{src/04}) comprises \texttt{lights}, all 18 ZigBee readings (\texttt{T1}--\texttt{T9}, \texttt{RH\_1}--\texttt{RH\_9}), the 6 airport weather variables, \texttt{NSM}, \texttt{WeekStatus}, and 6 weekday dummies (Tuesday--Sunday, Monday omitted as reference), excluding \texttt{rv1} and \texttt{rv2}. ``Equal parity'' refers to features, not hyperparameters. Random-split columns use looser settings: RF depth 14/leaf 10; Extra Trees reg.\ depth 14/leaf 4; XGBoost depth 6, \texttt{min\_child\_weight=10}; LightGBM 45 leaves, depth 7, \texttt{min\_child\_samples=25}; boosting $(\alpha,\lambda)=(2,10)$ raw, $(1,5)$ log. Depth labels describe the May/TCV models. TCV uses 200 RF trees, 150 Extra Trees, and a 4-split inner CV. Early-stopped boosters are not refit on the 15\% validation slice.\par}
+\end{table*}
+
+\subsection{Sensor Modality Ablation: Random vs.\ Chronological (RQ3)}
+
+Table \ref{tab:ablation} evaluates all four sensor subsets (\texttt{S1}--\texttt{S4}, excluding \texttt{rv1}/\texttt{rv2}) on both the random split (regularized XGBoost raw) and the leak-free chronological May split across three surviving log-scale models (\texttt{LightGBM log}, time-aware \texttt{LassoCV log}, and \texttt{RidgeCV log}). On the random split, dropping wired \texttt{lights} (\texttt{S2} vs.\ \texttt{S1}) trims $R^2$ by just $-0.0028$ ($0.5747 \rightarrow 0.5719$), while airport weather alone (\texttt{S4}: $0.5338$) looks artificially close to ZigBee sensors (\texttt{S3}: $0.5648$) likely because smooth weather leaks timestamps.
+
+Removing temporal leakage sharpens RQ3 decisively. Consistent with indoor climate helping to indicate room occupancy \cite{candanedo2016}, removing wired \texttt{lights} (\texttt{S2} vs.\ \texttt{S1}) in unseen May leaves accuracy essentially unchanged, with small gains for \texttt{LightGBM log} ($+0.1487 \rightarrow +0.1549$) and \texttt{RidgeCV log} ($+0.1594 \rightarrow +0.1667$), and small losses for \texttt{LassoCV log} ($+0.1561 \rightarrow +0.1531$) and \texttt{XGBoost log} ($+0.1389 \rightarrow +0.1382$). Meanwhile, once timestamp interpolation disappears, standalone airport weather (\texttt{S4}) falls to $R^2 = +0.0508$ (LightGBM), $+0.0682$ (LassoCV), and $+0.0860$ (RidgeCV), whereas the nine ZigBee nodes (\texttt{S3}) achieve $+0.1399$, $+0.1550$, and $+0.1652$ (roughly $1.9\times$ to $2.8\times$ higher $R^2$ than weather alone; note that \texttt{S3} retains the exterior node \texttt{T6}/\texttt{RH\_6}). The answer to \textbf{RQ3} is \textbf{Little} for wired lights and external weather, confirmed free of temporal leakage.
+
+\begin{table*}[t]
+    \centering
+    \caption{Sensor Modality Ablation (RQ3): Random 75/25 Benchmark vs.\ Leak-Free Chronological May Split}
+    \label{tab:ablation}
+    \scriptsize
+    \begin{tabularx}{\textwidth}{@{}p{2.3cm}Xcrrrrrr@{}}
+        \toprule
+        & & & \multicolumn{2}{c}{\textbf{Random Split (XGB raw)}} & \multicolumn{4}{c}{\textbf{Chronological May Split (Leak-Free)}} \\
+        \cmidrule(lr){4-5} \cmidrule(lr){6-9}
+        \textbf{Subset} & \textbf{Included Modalities} & \textbf{Feats} & \textbf{$R^2$} & \textbf{RMSE} & \textbf{LGBM $R^2$} & \textbf{LGBM RMSE} & \textbf{Lasso $R^2$} & \textbf{Ridge $R^2$} \\
+        \midrule
+        S1 (Full) & ZigBee + Weather + Lights + Time & 62 & \textbf{0.5747} & \textbf{65.01} & $+$0.1487 & 81.38 & \textbf{$+$0.1561} & $+$0.1594 \\
+        \textbf{S2 (No Lights)} & ZigBee + Weather + Time & 59 & 0.5719 & 65.23 & \textbf{$+$0.1549} & \textbf{81.08} & $+$0.1531 & \textbf{$+$0.1667} \\
+        S3 (ZigBee Only) & All nine ZigBee nodes (incl.\ exterior T6) + Time & 49 & 0.5648 & 65.76 & $+$0.1399 & 81.80 & $+$0.1550 & $+$0.1652 \\
+        S4 (Weather Only) & Airport Weather + Time only & 24 & 0.5338 & 68.06 & $+$0.0508 & 85.93 & $+$0.0682 & $+$0.0860 \\
+        \bottomrule
+    \end{tabularx}
+\end{table*}
+
+\subsection{SHAP Attribution and Sensor Pruning: Random vs.\ Chronological (RQ4)}
+
+Fig.\ \ref{fig:pareto} contrasts sensor pruning ($k = 0 \dots 9$) across both splits, while Table \ref{tab:pareto_k} expands the random-split sweep to expose baseline effects transparently. On the random split (Fig.\ \ref{fig:pareto}a, Table \ref{tab:pareto_k}), $k = 0$ (airport weather plus time, \texttt{S4}) already accounts for $93.7\%$ of the full 9-sensor weather-included baseline ($0.5338 / 0.5698$), leaving $+0.0360$ incremental $R^2$ attributable to indoor rooms. Relative to full 9-sensor weather-included $R^2$, $k = 2$ (\texttt{T3, T2}) already passes $95\%$ ($95.5\%$), but covers only the ground floor. Selecting \textbf{$k = 3$ (\texttt{T3 Laundry, T2 Living, T8 Teen room 2})} is the smallest subset providing two-floor coverage (ground plus upper floor) where the next room adds little (a fourth room adds just $+0.0031$). It captures $52.2\%$ of the incremental indoor-sensor gain above weather plus time ($+0.0188 / +0.0360$), corresponding to $97.0\%$ of total weather-included $R^2$ ($0.5526 / 0.5698$, of which weather and time alone already provide $93.7\%$), and $93.3\%$ of pure ZigBee-only $R^2$ ($0.5223 / 0.5599$, where $k = 4$ is required to cross $95\%$ at $95.3\%$). Re-computing random-split TreeSHAP strictly on the 14,803 training rows yields the exact same top-3 rooms (\texttt{T3} $17.86\%$, \texttt{T2} $15.93\%$, \texttt{T8} $13.06\%$), so the top-3 kit does not depend on test-matrix attribution, although ranks 4--7 change order.
+
+\begin{figure*}[t]
+    \centering
+    \safeimg{0.88\textwidth}{figures/fig07_sensor_pareto.png}
+    \caption{Wireless sensor pruning curves ($k = 0 \dots 9$). (a) Random 75/25 split showing the $k = 0$ weather-only baseline ($93.7\%$ of full weather-included $R^2$) alongside the right axis normalized to full 9-sensor weather $R^2$ ($0.5698$). (b) Leak-free chronological May sweep using train-only SHAP rankings, where compact 3- to 4-sensor subsets outperform all 9 rooms.}
+    \label{fig:pareto}
+\end{figure*}
+
+\begin{table*}[t]
+    \centering
+    \caption{Random-Split Wireless Sensor Pruning Sweep ($k = 0 \dots 9$, Regularized XGBoost, RQ4)}
+    \label{tab:pareto_k}
+    \scriptsize
+    \begin{tabularx}{\textwidth}{@{}crXrrrrr@{}}
+        \toprule
+        \textbf{$k$} & \textbf{HW Saved} & \textbf{Active Zones (TreeSHAP Order)} & \textbf{Weather $R^2$} & \textbf{\% of 9 (W)} & \textbf{Weather RMSE} & \textbf{ZigBee $R^2$} & \textbf{\% of 9 (Z)} \\
+        \midrule
+        0 & 100.0\% & None (Weather + Time, S4) & 0.5338 & 93.7\% & 68.06 & -- & -- \\
+        1 & 88.9\% & T3 & 0.5305 & 93.1\% & 68.31 & 0.3783 & 67.6\% \\
+        2 & 77.8\% & T3, T2 & 0.5442 & 95.5\% & 67.30 & 0.4843 & 86.5\% \\
+        \textbf{3} & \textbf{66.7\%} & \textbf{T3, T2, T8} & \textbf{0.5526} & \textbf{97.0\%} & \textbf{66.68} & \textbf{0.5223} & \textbf{93.3\%} \\
+        4 & 55.6\% & + T4 (Office) & 0.5557 & 97.5\% & 66.45 & 0.5337 & 95.3\% \\
+        5 & 44.4\% & + T1 (Kitchen) & 0.5520 & 96.9\% & 66.73 & 0.5351 & 95.6\% \\
+        6 & 33.3\% & + T7 (Ironing) & 0.5585 & 98.0\% & 66.24 & 0.5416 & 96.7\% \\
+        7 & 22.2\% & + T6 (N. Ext); ZigBee-only: + T5 & 0.5573 & 97.8\% & 66.33 & 0.5512 & 98.4\% \\
+        8 & 11.1\% & + T5 (Bath); ZigBee-only: + T6 & 0.5654 & 99.2\% & 65.72 & 0.5598 & 100.0\% \\
+        9 & 0.0\% & All 9 Zones & 0.5698 & 100.0\% & 65.39 & 0.5599 & 100.0\% \\
+        \bottomrule
+    \end{tabularx}
+\end{table*}
+
+Testing sensor pruning on the \textbf{leak-free chronological May split} using SHAP computed strictly on January--April 23 training data yields an even stronger practical result (Fig.\ \ref{fig:pareto}b, Table \ref{tab:chrono_kits}). Chronological train-only LightGBM TreeSHAP selects the exact same top-3 rooms (\texttt{T3} $34.36\%$, \texttt{T8} $15.70\%$, \texttt{T2} $10.13\%$), whereas chronological train-only LassoCV LinearSHAP concentrates $94.0\%$ of attribution into \texttt{T3} ($42.74\%$), \texttt{T9} ($26.77\%$), and \texttt{T8} ($24.49\%$). With $k = 0$ (weather only) dropping to $R^2 = +0.035$ (LightGBM) and $+0.068$ (LassoCV), adding top indoor rooms generally raises accuracy until $k = 3$ or $k = 4$, after which adding redundant or seasonally drifting exterior sensors (especially north exterior \texttt{T6}) hurts May accuracy for LightGBM. The best of the three kits tested, \texttt{(T3, T9, T8)}, outperforms the nine-zone configuration in unseen May, although not every three-sensor kit does under every model. The LinearSHAP chronological top-3 kit \texttt{(T3, T9, T8)} reaches $R^2 = +0.1663$ ($80.54\text{ Wh}$) on indoor-only LassoCV and $+0.1646$ ($80.62\text{ Wh}$) on LightGBM with weather, versus $+0.1294$ and $+0.0985$ for all 9 zones. In a direct head-to-head check, swapping \texttt{T8} for \texttt{T9} (\texttt{T3, T2, T9} vs.\ \texttt{T3, T2, T8}) slightly helps LassoCV ($+0.1501$ vs.\ $+0.1297$ indoor-only), while keeping both upper-floor rooms with Laundry (\texttt{T3, T9, T8}) wins across both model families. These gains are relative to the RQ4 feature matrix. With the RQ3 features, nine-sensor models reach about $0.14$--$0.17$ (Table \ref{tab:ablation}), comparable to the best three-sensor kit. The LightGBM result for \texttt{T3, T9, T8} also uses the kit ranked by LassoCV.
+
+Fig.\ \ref{fig:floorplans} maps the random-split top-3 kit onto the ground and upper floor plans and compares room-level TreeSHAP and LinearSHAP shares (Table \ref{tab:shap_rooms}). Across both splits and both explainers, \textbf{T3 Laundry} is always rank \#1, while upstairs collinearity ($r = 0.945$ between \texttt{T9} and \texttt{T7}, and $r = 0.869$ between \texttt{T9} and \texttt{T8}) swaps \texttt{T8} and \texttt{T9} between tree and linear attributions. The answer to \textbf{RQ4} is \textbf{Yes, with qualifications}: $66.7\%$ of room hardware is saved, at a small accuracy cost on the random split and with no loss for the best of the three kits tested in May.
+
+\begin{table*}[t]
+    \centering
+    \caption{Leak-Free Chronological May Evaluation of Compact 3-Sensor Kits vs.\ All 9 Sensors (Train-Only SHAP, RQ4)}
+    \label{tab:chrono_kits}
+    \scriptsize
+    \begin{tabularx}{\textwidth}{@{}p{3.0cm}Xrrrrrr@{}}
+        \toprule
+        & & \multicolumn{3}{c}{\textbf{With Weather + Time}} & \multicolumn{3}{c}{\textbf{ZigBee + Time Only}} \\
+        \cmidrule(lr){3-5} \cmidrule(lr){6-8}
+        \textbf{Sensor Kit (HW Saved)} & \textbf{Selection Basis} & \textbf{LGBM $R^2$} & \textbf{LGBM RMSE} & \textbf{Lasso $R^2$} & \textbf{LGBM $R^2$} & \textbf{Lasso $R^2$} & \textbf{Lasso RMSE} \\
+        \midrule
+        $k = 0$ None (100\%) & Weather/Time baseline & $+$0.0354 & 86.63 & $+$0.0682 & $+$0.0469 & $+$0.0763 & 84.77 \\
+        T3, T2, T8 (66.7\%) & TreeSHAP Top-3 (Rand./Chr.) & $+$0.1293 & 82.30 & $+$0.1381 & $+$0.1268 & $+$0.1297 & 82.28 \\
+        T3, T2, T9 (66.7\%) & Random LinearSHAP Top-3 & $+$0.1312 & 82.21 & $+$0.1466 & $+$0.1220 & $+$0.1501 & 81.31 \\
+        \textbf{T3, T9, T8 (66.7\%)} & \textbf{Chrono LinearSHAP Top-3} & \textbf{$+$0.1646} & \textbf{80.62} & \textbf{$+$0.1506} & \textbf{$+$0.1601} & \textbf{$+$0.1663} & \textbf{80.54} \\
+        All 9 Zones (0.0\%) & Full sensor network (incl.\ T6) & $+$0.0985 & 83.74 & $+$0.1420 & $+$0.0588 & $+$0.1294 & 82.30 \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{2pt}
+    {\raggedright\scriptsize\textit{Note:} LightGBM samples columns by position, so identical feature sets in a different column order give slightly different scores ($k=0$: $+0.0354$ here vs.\ $+0.0508$ for \texttt{S4} in Table \ref{tab:ablation}; similar small differences from Fig.\ \ref{fig:pareto}b). LassoCV is order-invariant. With-weather subsets with $k \ge 1$ also include indoor--outdoor temperature and humidity differences for the first-listed room. In the $k=0$ row, the right-hand columns use time features only.\par}
+\end{table*}
+
+\begin{figure*}[t]
+    \centering
+    \safeimg{0.88\textwidth}{figures/fig08_floorplans_and_shap.png}
+    \caption{Random-split TreeSHAP 3-sensor physical placement on (a) ground floor and (b) upper floor plans (adapted from Candanedo et al.\ \cite{candanedo2017}, Figs.\ 5 and 6; orange rings mark T3, T2, and T8), and (c) room-level TreeSHAP vs.\ LinearSHAP attribution shares across all nine nodes.}
+    \label{fig:floorplans}
+\end{figure*}
+
+\begin{table*}[t]
+    \centering
+    \caption{Room-Level Attribution Rankings Across All Nine Wireless Sensor Zones (Random-Split TreeSHAP and LinearSHAP on the Test Matrix and Chronological Train-Only Shares)}
+    \label{tab:shap_rooms}
+    \scriptsize
+    \begin{tabularx}{\textwidth}{@{}clXcrrrr@{}}
+        \toprule
+        \textbf{Rank} & \textbf{Node} & \textbf{Room / Zone Name} & \textbf{Floor} & \textbf{Rand.\ TreeSHAP} & \textbf{Rand.\ LinSHAP} & \textbf{Chr.\ LGBM} & \textbf{Chr.\ Lasso} \\
+        \midrule
+        \textbf{1} & \textbf{T3 / RH\_3} & \textbf{Laundry Room} & Ground & \textbf{18.17\% (\#1)} & \textbf{25.23\% (\#1)} & \textbf{34.36\% (\#1)} & \textbf{42.74\% (\#1)} \\
+        \textbf{2} & \textbf{T2 / RH\_2} & \textbf{Living Room} & Ground & \textbf{15.66\% (\#2)} & \textbf{20.10\% (\#2)} & \textbf{10.13\% (\#3)} & 0.05\% (\#7) \\
+        \textbf{3} & \textbf{T8 / RH\_8} & \textbf{Teenager Room 2} & Upper & \textbf{13.15\% (\#3)} & 16.05\% (\#4) & \textbf{15.70\% (\#2)} & \textbf{24.49\% (\#3)} \\
+        4 & T4 / RH\_4 & Office Room & Ground & 10.31\% (\#4) & 4.59\% (\#6) & 6.75\% (\#6) & 0.34\% (\#6) \\
+        5 & T1 / RH\_1 & Kitchen & Ground & 9.98\% (\#5) & 10.09\% (\#5) & 6.86\% (\#5) & 0.00\% (\#8) \\
+        6 & T7 / RH\_7 & Ironing Room & Upper & 9.13\% (\#6) & 2.44\% (\#7) & 6.44\% (\#7) & 4.18\% (\#4) \\
+        7 & T6 / RH\_6 & North Exterior Wall & Outside & 8.59\% (\#7) & 0.36\% (\#9) & 5.75\% (\#9) & 0.00\% (\#9) \\
+        8 & T5 / RH\_5 & Bathroom 1 & Upper & 7.97\% (\#8) & 1.32\% (\#8) & 6.08\% (\#8) & 1.43\% (\#5) \\
+        9 & T9 / RH\_9 & Parents' Room & Upper & 7.04\% (\#9) & \textbf{19.82\% (\#3)} & 7.92\% (\#4) & \textbf{26.77\% (\#2)} \\
+        \bottomrule
+    \end{tabularx}
+\end{table*}
+
+% ==============================================================================
+% SECTION VII: DISCUSSION
+% ==============================================================================
+\section{Discussion}
+
+\subsection{Reconciling the Random-Split Tree Advantage with Out-of-Time Parity}
+
+At first glance, the 20+ Wh RMSE gap between tree ensembles (P12: $63.62\text{ Wh}$, Extra Trees: $61.22\text{ Wh}$) and linear models (P09: $87.81\text{ Wh}$, P14: $90.85\text{ Wh}$) on the shuffled split looks like pure nonlinear physical modeling of appliance switching, where ovens, washers, and dryers produce sharp evening peaks alongside co-occurring ambient signatures of elevated laundry heat and kitchen humidity. However, our chronological audit (Table \ref{tab:chrono_r2}) shows that interpretation is incomplete. Once adjacent-timestamp leakage is removed, the 20+ Wh gap largely disappears: linear RidgeCV ($80.87\text{ Wh}$, $R^2 = +0.159$) and LassoCV ($81.03\text{ Wh}$, $+0.156$) match or edge past regularized LightGBM ($81.38\text{ Wh}$, $+0.149$) and XGBoost ($81.85\text{ Wh}$, $+0.139$) in May, and only depth-constrained log Random Forest ($79.98\text{ Wh}$, $+0.178$; temporal CV $+0.141 \pm 0.054$) maintains a modest nonlinear edge. This suggests that much of the apparent tree advantage on shuffled splits reflects temporal interpolation.
+
+Comparing P12 against P16 clarifies target-scale trade-offs cleanly. Fitting raw Wh (P12) minimizes squared error and targets conditional means during $600$--$1,080\text{ Wh}$ spikes, winning random-split RMSE ($63.62\text{ Wh}$). Fitting $\tilde{y} = \ln(1+\text{Wh})$ (P16) dampens extreme peaks and lifts test-set residual Normal Q-Q $R^2$ from $0.664$ to $0.916$ (on different residual scales), winning everyday MAE ($28.71\text{ Wh}$) and MAPE ($24.5\%$). Under Jensen's inequality, naive exponentiation trades RMSE for MAE; training-only Duan smearing restores conditional-mean calibration on stationary random splits (P14: $90.85 \rightarrow 89.02\text{ Wh}$; P16: $66.86 \rightarrow 66.42\text{ Wh}$), but slightly over-corrects under seasonal shift, possibly because winter residual variance exceeds May variance. Finally, \texttt{PCA\_9} (P20) degrades XGBoost ($R^2 = 0.358$) because orthogonal mixtures blur individual room signatures while still requiring all nine physical nodes.
+
+\subsection{Why Deep Trees Fail Forward in Time, and Breaking the Instantaneous Ceiling}
+
+Smooth interpolated weather allows unregularized trees to memorize timestamps on random splits. Evaluated chronologically across four contiguous multi-week blocks, unregularized GBM crashes on every single fold ($-1.37$ to $-17.90$), and deep Extra Trees drops from $+0.623$ to $-0.626$ in May. Regularization prevents the severe collapse. Regularized log-target models reach $R^2 \approx 0.14$--$0.18$ in May ($0.08$--$0.14$ across temporal CV), while raw-target boosting and Random Forest stay near zero in May.
+
+This plateau, however, is an empirical ceiling for \textbf{instantaneous} ambient-plus-clock snapshots at the volatile single-home level \cite{haben2021} rather than a hard physical limit of non-intrusive sensing. Because room air warms gradually while an appliance runs \cite{ruellan2016}, a single static temperature reading mixes seasonal baseline warmth with active heat release. As an exploratory diagnostic, we added 36 strictly non-intrusive ambient rate-of-change features ($\Delta T_i/\Delta t$ and $\Delta\text{RH}_i/\Delta t$ over 10-minute and 30-minute lags across all nine ZigBee nodes, with zero power-meter lags) to \texttt{S1 (62)}. On the exact same chronological May holdout, \texttt{LightGBM log} jumps from $R^2 = +0.149$ ($81.38\text{ Wh}$ RMSE, $40.99\text{ Wh}$ MAE) to \textbf{$+0.229$ ($77.44\text{ Wh}$ RMSE, $36.38\text{ Wh}$ MAE)}, and time-aware \texttt{LassoCV log} rises from $+0.156$ to \textbf{$+0.195$ ($79.14\text{ Wh}$ RMSE, $36.00\text{ Wh}$ MAE)}. Measuring how quickly a room heats up or becomes humid may help capture active appliance use without touching electrical wiring.
+
+\subsection{Comparison Against Earlier Studies}
+
+Against Candanedo et al.\ \cite{candanedo2017}, P12 lowers random-split RMSE from $66.65$ to $63.62\text{ Wh}$ and MAE from $35.22$ to $31.09\text{ Wh}$ using 1,800 trees instead of 10,900 (indicative comparison across distinct random seeds), while P16 lowers MAE to $28.71\text{ Wh}$ ($18.5\%$ below their GBM and $8.5\%$ below their radial SVM) and matches RMSE ($66.42\text{ Wh}$) after Duan smearing. Our Extra Trees check approaches Assadian and Assadian's strong test performance \cite{assadian2023} ($R^2 = 0.623$), while demonstrating that our unpruned forest collapses out-of-time ($-0.626$). Our expanding-window temporal CV and strong RidgeCV performance corroborate Lu, Lu, and Kassymova \cite{lu2026}, and our two-stage Hybrid Lasso+RF check extends Li et al.'s design \cite{li2026} to an out-of-time test ($+0.124$ in May) while showing simpler regularized log Random Forest and RidgeCV remain highly competitive. Finally, our cross-family SHAP comparison echoes Szel\k{a}g et al.\ \cite{szelag2026}: \texttt{T3} Laundry leads every ranking, whereas collinear upstairs bedrooms (\texttt{T8} vs.\ \texttt{T9}) shift across explainers.
+
+\subsection{Limitations and Next Steps}
+
+Five honest limitations apply to these results. First, the UCI \#374 dataset comes from one $280\,\text{m}^2$ Belgian passive house over 137 days (January--May 2016), so summer cooling behavior and other home layouts remain untested. Second, although our chronological SHAP audit used training data only, global SHAP rankings under strong inter-room collinearity ($r = 0.945$ between \texttt{T9} and \texttt{T7}; $r = 0.869$ with \texttt{T8}) can still divide credit across correlated bedrooms \cite{molnar2022}; iterative forward selection or grouped SHAP could tighten subset choice further. Third, tree hyperparameters were fixed (with early stopping confined to the internal 85/15 validation tail) rather than tuned through nested temporal search, and we report CV mean $\pm$ SD without formal rank-based hypothesis tests (such as Wilcoxon or Friedman tests), so we make no $p$-value claims. Fourth, even after adding ambient temporal derivatives ($R^2 = +0.229$), sudden short-cycle appliance surges remain hard to predict precisely without electrical sub-metering. Fifth, the May block was reused across model, sensor-kit, and derivative-feature comparisons, so these results should be read as exploratory rather than as a single untouched test. Interpolated weather also uses the next hourly observation, so the task is offline estimation rather than real-time forecasting.
+
+Future work should validate compact 3-sensor kits matched to the deployed model (specifically \texttt{T3, T9, T8} for regularized linear/LightGBM deployment, or \texttt{T3, T2, T8} for ground/upper multi-room coverage) combined with ambient temporal derivatives ($\Delta T/\Delta t$, $\Delta\text{RH}/\Delta t$) across multi-home, full-year datasets including summer cooling, compare against power-lagged Non-Intrusive Load Monitoring (NILM) and sequence neural models such as Long Short-Term Memory (LSTM) \cite{kong2019} or Temporal Fusion Transformers once multi-year records exist, and benchmark edge inference latency on microcontroller hardware.
+
+% ==============================================================================
+% SECTION VIII: CONCLUSION
+% ==============================================================================
+\section{Conclusion}
+
+We audited the 19,735-row UCI \#374 passive-house dataset across 24 preprocessing-leak-free pipelines, Extra Trees and Lasso+RF baselines, a strict May holdout, 4-fold expanding-window temporal cross-validation, dual-regime modality ablation, and SHAP sensor pruning (train-only on the chronological split). Returning directly to our four research questions:
+\begin{enumerate}
+    \item \textbf{RQ1 (Mixed on random splits; Parity out-of-time):} Physics features lift raw linear $R^2$ from $0.161$ (P01) to $0.224$ (P09), while log scaling + LassoCV (P14) cuts MAE from $52.74$ to $42.41\text{ Wh}$ and zeroes synthetic noise (\texttt{rv1}, \texttt{rv2}) under the restricted $\alpha$ grid, with Duan smearing recovering P14 RMSE from $90.85$ to $89.02\text{ Wh}$ ($R^2 = 0.203$). Although tree ensembles dominate shuffled splits (P12: $63.62\text{ Wh}$, P16: $28.71\text{ Wh}$ MAE, Extra Trees: $61.22\text{ Wh}$), linear RidgeCV ($+0.159$) and LassoCV ($+0.156$) match regularized boosting once temporal leakage is removed.
+    \item \textbf{RQ2 (Yes):} Random splits place $93.57\%$ of test rows within 10 minutes of a training row, which is consistent with inflated random-split scores; out-of-time, unregularized GBM ($-6.747$ / $-18.810$ in May; $-6.507 \pm 7.662$ TCV), P12 ($-2.197$), and deep Extra Trees ($-0.626$) collapse, whereas regularized log-target Random Forest ($+0.178$ May; $+0.141 \pm 0.054$ TCV), RidgeCV, LassoCV, LightGBM, and XGBoost stay stable, and non-intrusive ambient derivatives push May LightGBM to $+0.229$ in an exploratory test.
+    \item \textbf{RQ3 (Little):} Dropping wired lights costs only $-0.0028$ $R^2$ randomly and changes chronological $R^2$ by less than $0.01$ in every model tested, while the nine ZigBee nodes (including exterior \texttt{T6}) outperform airport weather alone by $1.9\times$ to $2.8\times$ out-of-time.
+    \item \textbf{RQ4 (Yes, with qualifications):} Pruning nine wireless nodes to three saves $66.7\%$ of room hardware. On the random split, \texttt{(T3, T2, T8)} keeps $52.2\%$ of the incremental indoor gain ($97.0\%$ of total weather-included $R^2$, of which weather and time alone already provide $93.7\%$). On the chronological May split, the best of the three kits tested, \texttt{(T3, T9, T8)}, outperforms the matched nine-sensor baseline, with $R^2$ of $+0.166$ (indoor-only LassoCV) and $+0.165$ (LightGBM with weather, using the LassoCV-ranked kit).
+\end{enumerate}
+
+% ==============================================================================
+% REFERENCES (IEEE FORMAT)
+% ==============================================================================
+\FloatBarrier
+\begin{thebibliography}{27}
+\footnotesize
+
+\bibitem{amasyali2018}
+K. Amasyali and N. M. El-Gohary, ``A review of data-driven building energy consumption prediction studies,'' \textit{Renew. Sustain. Energy Rev.}, vol. 81, pp. 1192--1205, Jan. 2018, doi: 10.1016/j.rser.2017.04.095.
+
+\bibitem{ruellan2016}
+M. Ruellan, H. Park, and R. Bennacer, ``Residential building energy demand and thermal comfort: Thermal dynamics of electrical appliances and their impact,'' \textit{Energy Buildings}, vol. 130, pp. 46--54, Oct. 2016, doi: 10.1016/j.enbuild.2016.07.029.
+
+\bibitem{candanedo2016}
+L. M. Candanedo and V. Feldheim, ``Accurate occupancy detection of an office room from light, temperature, humidity and CO$_2$ measurements using statistical learning models,'' \textit{Energy Buildings}, vol. 112, pp. 28--39, Jan. 2016, doi: 10.1016/j.enbuild.2015.11.071.
+
+\bibitem{haben2021}
+S. Haben, S. Arora, G. Giasemidis, M. Voss, and D. Vukadinovi\'{c} Greetham, ``Review of low voltage load forecasting: Methods, applications, and recommendations,'' \textit{Appl. Energy}, vol. 304, Art. no. 117798, Dec. 2021, doi: 10.1016/j.apenergy.2021.117798.
+
+\bibitem{candanedo2017}
+L. M. Candanedo, V. Feldheim, and D. Deramaix, ``Data driven prediction models of energy use of appliances in a low-energy house,'' \textit{Energy Buildings}, vol. 140, pp. 81--97, Apr. 2017, doi: 10.1016/j.enbuild.2017.01.083.
+
+\bibitem{friedman2001}
+J. H. Friedman, ``Greedy function approximation: A gradient boosting machine,'' \textit{Ann. Stat.}, vol. 29, no. 5, pp. 1189--1232, Oct. 2001, doi: 10.1214/aos/1013203451.
+
+\bibitem{assadian2023}
+C. F. Assadian and F. Assadian, ``Data-driven modeling of appliance energy usage,'' \textit{Energies}, vol. 16, no. 22, Art. no. 7536, Nov. 2023, doi: 10.3390/en16227536.
+
+\bibitem{lu2026}
+H. Lu, H. Lu, and G. K. Kassymova, ``Leakage-aware benchmarking of machine-learning models for residential appliance energy prediction using a public smart-home dataset,'' \textit{Prog. Energy Environ.}, vol. 32, no. 2, pp. 36--51, Jul. 2026, doi: 10.37934/progee.32.2.3651.
+
+\bibitem{li2026}
+G. Li, Y. Luo, Z. Luo, N. S. Bennett, and M. S. Islam, ``Hybrid Lasso-random forest framework for energy prediction using wireless sensor networks in low-energy buildings,'' \textit{Sci. Rep.}, vol. 16, no. 1, Art. no. 20580, May 2026, doi: 10.1038/s41598-026-47935-3.
+
+\bibitem{baur2024}
+L. Baur, K. Ditschuneit, M. Schambach, C. Kaymakci, T. Wollmann, and A. Sauer, ``Explainability and interpretability in electric load forecasting using machine learning techniques: A review,'' \textit{Energy AI}, vol. 16, Art. no. 100358, May 2024, doi: 10.1016/j.egyai.2024.100358.
+
+\bibitem{moon2022}
+J. Moon, S. Rho, and S. W. Baik, ``Toward explainable electrical load forecasting of buildings: A comparative study of tree-based ensemble methods with Shapley values,'' \textit{Sustainable Energy Technol. Assess.}, vol. 54, Art. no. 102888, Dec. 2022, doi: 10.1016/j.seta.2022.102888.
+
+\bibitem{vanzyl2024}
+C. van Zyl, X. Ye, and R. Naidoo, ``Harnessing eXplainable Artificial Intelligence for feature selection in time series energy forecasting: A comparative analysis of Grad-CAM and SHAP,'' \textit{Appl. Energy}, vol. 353, Art. no. 122079, Jan. 2024, doi: 10.1016/j.apenergy.2023.122079.
+
+\bibitem{cui2024}
+X. Cui, M. Lee, C. Koo, and T. Hong, ``Energy consumption prediction and household feature analysis for different residential building types using machine learning and SHAP: Toward energy-efficient buildings,'' \textit{Energy Buildings}, vol. 309, Art. no. 113997, Apr. 2024, doi: 10.1016/j.enbuild.2024.113997.
+
+\bibitem{baqer2025}
+N. R. Baqer and P. Rashidi-Khazaee, ``Residential building energy usage prediction using Bayesian-based optimized XGBoost algorithm,'' \textit{IEEE Access}, vol. 13, pp. 36036--36049, 2025, doi: 10.1109/ACCESS.2025.3544699.
+
+\bibitem{szelag2026}
+P. Szel\k{a}g, T. Pop\l{}awski, and M. Adamusi\'{n}ski, ``Day-ahead XGBoost forecasting of aggregated residential load: Accuracy and SHAP ranking agreement across experimental configurations,'' \textit{Energies}, vol. 19, no. 18, Art. no. 4426, Sep. 2026, doi: 10.3390/en19184426.
+
+\bibitem{duan1983}
+N. Duan, ``Smearing estimate: A nonparametric retransformation method,'' \textit{J. Amer. Stat. Assoc.}, vol. 78, no. 383, pp. 605--610, Sep. 1983, doi: 10.1080/01621459.1983.10478017.
+
+\bibitem{uci374}
+L. M. Candanedo, ``Appliances Energy Prediction,'' \textit{UCI Machine Learning Repository}, 2017, doi: 10.24432/C5VC8G.
+
+\bibitem{tibshirani1996}
+R. Tibshirani, ``Regression shrinkage and selection via the lasso,'' \textit{J. Roy. Stat. Soc., Ser. B (Methodol.)}, vol. 58, no. 1, pp. 267--288, Jan. 1996, doi: 10.1111/j.2517-6161.1996.tb02080.x.
+
+\bibitem{breiman2001}
+L. Breiman, ``Random forests,'' \textit{Mach. Learn.}, vol. 45, no. 1, pp. 5--32, Oct. 2001, doi: 10.1023/A:1010933404324.
+
+\bibitem{chen2016}
+T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \textit{Proc. 22nd ACM SIGKDD Int. Conf. Knowl. Discovery Data Mining (KDD)}, San Francisco, CA, USA, Aug. 2016, pp. 785--794, doi: 10.1145/2939672.2939785.
+
+\bibitem{ke2017}
+G. Ke et al., ``LightGBM: A highly efficient gradient boosting decision tree,'' in \textit{Adv. Neural Inf. Process. Syst. (NIPS)}, vol. 30, pp. 3146--3154, 2017.
+
+\bibitem{lundberg2017}
+S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \textit{Adv. Neural Inf. Process. Syst. (NIPS)}, vol. 30, pp. 4765--4774, 2017.
+
+\bibitem{lundberg2020}
+S. M. Lundberg et al., ``From local explanations to global understanding with explainable AI for trees,'' \textit{Nature Mach. Intell.}, vol. 2, no. 1, pp. 56--67, Jan. 2020, doi: 10.1038/s42256-019-0138-9.
+
+\bibitem{molnar2022}
+C. Molnar et al., ``General pitfalls of model-agnostic interpretation methods for machine learning models,'' in \textit{xxAI: Beyond Explainable AI}, A. Holzinger et al., Eds., Lecture Notes in Computer Science, vol. 13200. Cham, Switzerland: Springer, 2022, pp. 39--68, doi: 10.1007/978-3-031-04083-2\_4.
+
+\bibitem{pedregosa2011}
+F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \textit{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, Oct. 2011.
+
+\bibitem{kocadag2026code}
+H. Kocada\u{g} and A. Mojarrad, ``Residential IoT Energy Prediction and Optimal Sensor Placement: Source Code and Experimental Outputs,'' GitHub Repository, 2026. [Online]. Available: \url{https://github.com/hakankocadag/residential-iot-energy-audit}.
+
+\bibitem{kong2019}
+W. Kong, Z. Y. Dong, Y. Jia, D. J. Hill, Y. Xu, and Y. Zhang, ``Short-term residential load forecasting based on LSTM recurrent neural network,'' \textit{IEEE Trans. Smart Grid}, vol. 10, no. 1, pp. 841--851, Jan. 2019, doi: 10.1109/TSG.2017.2753802.
+
+\end{thebibliography}
+
+\end{document}
